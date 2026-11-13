@@ -44,38 +44,39 @@ argument-hint: "(class|file|tests for X)"
 - **Determine severity:**
    - `[❗](# "Must fix")` — Bugs, security issues, test gaps for behavior changes.
    - `[⚠️](# "Should fix")` — Missing tests, inconsistency with `*.instructions.md`, established patterns.
+   - `[❓](# "Needs human review")` — Findings you can't confirm or refute, or decisions that need human judgment.
    - `[💡](# "Consider changing")` — Readability wins, minor improvements.
-   - `[📝](# "Note")` - Similar issues elsewhere, out of scope, FYI, etc.
+   - `[📝](# "Note")` — Similar issues elsewhere, out of scope, FYI, etc.
 
 - **Validate each finding**:
   - Don't contradict `*.instructions.md`.
-  - Ensure code suggestions build without errors or warnings and pass tests.
-  - Don't report a finding as 💡 if you're not suggesting a change, report is as 📝 instead.
+  - Don't report a finding as 💡 if you're not suggesting a change, report it as 📝 instead.
+  - Don't report findings about branch commit messages or suggest rewriting them. They are working notes, such as `squash!`
+    commits recording the prompt that produced them and the decisions made. Pull requests are squash-merged, so only the
+    PR title and description reach the target branch.
 
 - **Every finding must**
-  - Explain what to change and why,
-  - Include evidence of how you verified the issue is real,
+  - Explain what to change and why, or for 📝 findings, why it matters,
+  - Include evidence of how you verified the issue is real, or for ❓ findings, what you checked and why it's inconclusive,
   - Include a link to the relevant online docs, `*.instructions.md`, etc.
 
 # 4. Issue a Verdict
 
-- **Use `✅ Looks Good` when all findings are ✅ and you agree with the approach**.
 - **Use `⚠️ Needs Changes` when any findings are `❗ Must Fix` or `⚠️ Should Fix`**.
-- **Use `❓ Needs Human Review` when unsure**.
+- **Otherwise, use `❓ Needs Human Review` when any findings are `❓ Needs Human Review`, or you're unsure or disagree with
+  the approach**.
+- **Otherwise, use `✅ Looks Good`**.
 
-# 5. Generate a Report
+# 5. Generate a Report using the following template
+```md
+**{✅ Looks Good / ❓ Needs Human Review / ⚠️ Needs Changes}**
+{2-3 sentence summary of the overall verdict and key points.}
+{If ❓, state the findings you are uncertain about or concerns with the approach, and what a human reviewer should focus on.}
 
-### Verdict
+**Detailed Assessment**
+{Motivation, approach, cost-benefit, and risk analysis.}
 
-`**<✅ Looks Good / ❓ Needs Human Review / ⚠️ Needs Changes / ❌ Reject>**` followed by a 2-3 sentence summary of the
-overall verdict and key points. If "Needs Human Review," state which findings you are uncertain about and what a human
-reviewer should focus on.
-
-### Detailed Assessment
-
-Include the assessment covering the motivation, approach, cost-benefit, and risk analysis.
-
-### Issues
-
-Group related findings under a single heading: `### ✅/❓/❗/⚠️/❌ <Category Name> — <Brief description>`. Include
-specifics — reference code, line numbers, etc.
+**{❗/⚠️/❓/💡/📝 or ✅} {Category Name} — {Brief description}**
+{Detailed explanation with code links, line numbers, etc.}
+```
+- Group related findings under a single category.

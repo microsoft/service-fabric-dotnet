@@ -13,27 +13,22 @@ namespace Microsoft.ServiceFabric.Powershell.Http
     /// <summary>
     /// Updates the execution state of a repair task.
     /// </summary>
-    [Cmdlet(VerbsData.Update, "SFRepairExecutionState", DefaultParameterSetName = "_Node__Node_")]
-    public partial class UpdateRepairExecutionStateCmdlet : RepairCmdletBase
+    [Cmdlet(VerbsData.Update, "SFRepairExecutionState")]
+    public partial class UpdateRepairExecutionStateCmdlet : CommonCmdletBase
     {
+        // Hand-coded: removed the generated _External__Node_ and _Node__External_ parameter sets, which make -External ambiguous
+
+        /// <summary>
+        /// Gets or sets External flag
+        /// </summary>
+        [Parameter(Mandatory = false, Position = 0, ParameterSetName = "_External__External_")]
+        public SwitchParameter External { get; set; }
+
         /// <summary>
         /// Gets or sets Node flag
         /// </summary>
         [Parameter(Mandatory = false, Position = 0, ParameterSetName = "_Node__Node_")]
         public SwitchParameter Node { get; set; }
-
-        /// <summary>
-        /// Gets or sets a value that indicates whether this internal task has an External target.
-        /// </summary>
-        [Parameter(Mandatory = true, ParameterSetName = "External", DontShow = true)]
-        public SwitchParameter External { get; set; }
-
-        /// <summary>
-        /// Gets or sets the internal task's External impact level. Omission leaves the impact unspecified.
-        /// </summary>
-        [Parameter(ParameterSetName = "External", DontShow = true)]
-        [ValidateSet("None", "RestartNode", "RemoveNode", "RemoveNodeData", "FabricUpgrade", "ApplicationUpgrade", "Partition")]
-        public string ExternalImpactLevel { get; set; }
 
         /// <summary>
         /// Gets or sets TaskId. The ID of the repair task.
@@ -57,20 +52,26 @@ namespace Microsoft.ServiceFabric.Powershell.Http
         public string Action { get; set; }
 
         /// <summary>
+        /// Gets or sets ExternalImpactInfo. The expected impact of the repair.
+        /// </summary>
+        [Parameter(Mandatory = true, Position = 5, ParameterSetName = "_External__External_")]
+        public ExternalImpact ExternalImpactInfo { get; set; }
+
+        /// <summary>
         /// Gets or sets Version. The version of the repair task.
         /// When creating a new repair task, the version must be set to zero.  When updating a repair task,
         /// the version is used for optimistic concurrency checks.  If the version is
         /// set to zero, the update will not check for write conflicts.  If the version is set to a non-zero value, then the
         /// update will only succeed if the actual current version of the repair task matches this value.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 5)]
+        [Parameter(Mandatory = false, Position = 6)]
         public string Version { get; set; }
 
         /// <summary>
         /// Gets or sets Description. A description of the purpose of the repair task, or other informational details.
         /// May be set when the repair task is created, and is immutable once set.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 6)]
+        [Parameter(Mandatory = false, Position = 7)]
         public string Description { get; set; }
 
         /// <summary>
@@ -80,32 +81,32 @@ namespace Microsoft.ServiceFabric.Powershell.Http
         /// - 2 - Abort of the repair has been requested
         /// - 4 - Approval of the repair was forced via client request
         /// </summary>
-        [Parameter(Mandatory = false, Position = 7)]
+        [Parameter(Mandatory = false, Position = 8)]
         public int? Flags { get; set; }
 
         /// <summary>
         /// Gets or sets NodeNames. The list of nodes targeted by a repair action.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 8, ParameterSetName = "_Node__Node_")]
+        [Parameter(Mandatory = false, Position = 9, ParameterSetName = "_Node__Node_")]
         public IEnumerable<string> NodeNames { get; set; }
 
         /// <summary>
         /// Gets or sets Executor. The name of the repair executor. Must be specified in Claimed and later states, and is
         /// immutable once set.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 9)]
+        [Parameter(Mandatory = false, Position = 10)]
         public string Executor { get; set; }
 
         /// <summary>
         /// Gets or sets ExecutorData. A data string that the repair executor can use to store its internal state.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 10)]
+        [Parameter(Mandatory = false, Position = 11)]
         public string ExecutorData { get; set; }
 
         /// <summary>
         /// Gets or sets NodeImpactList. The list of nodes impacted by a repair action and their respective expected impact.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 11, ParameterSetName = "_Node__Node_")]
+        [Parameter(Mandatory = false, Position = 12, ParameterSetName = "_Node__Node_")]
         public IEnumerable<NodeImpact> NodeImpactList { get; set; }
 
         /// <summary>
@@ -113,7 +114,7 @@ namespace Microsoft.ServiceFabric.Powershell.Http
         /// the Restoring and later states, and is immutable once set. Possible values include: 'Invalid', 'Succeeded',
         /// 'Cancelled', 'Interrupted', 'Failed', 'Pending'
         /// </summary>
-        [Parameter(Mandatory = false, Position = 12)]
+        [Parameter(Mandatory = false, Position = 13)]
         public ResultStatus? ResultStatus { get; set; }
 
         /// <summary>
@@ -121,84 +122,84 @@ namespace Microsoft.ServiceFabric.Powershell.Http
         /// execution.
         /// May be specified in the Restoring and later states, and is immutable once set.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 13)]
+        [Parameter(Mandatory = false, Position = 14)]
         public int? ResultCode { get; set; }
 
         /// <summary>
         /// Gets or sets ResultDetails. A string providing additional details about the result of the repair task execution.
         /// May be specified in the Restoring and later states, and is immutable once set.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 14)]
+        [Parameter(Mandatory = false, Position = 15)]
         public string ResultDetails { get; set; }
 
         /// <summary>
         /// Gets or sets CreatedUtcTimestamp. The time when the repair task entered the Created state.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 15)]
+        [Parameter(Mandatory = false, Position = 16)]
         public DateTime? CreatedUtcTimestamp { get; set; }
 
         /// <summary>
         /// Gets or sets ClaimedUtcTimestamp. The time when the repair task entered the Claimed state.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 16)]
+        [Parameter(Mandatory = false, Position = 17)]
         public DateTime? ClaimedUtcTimestamp { get; set; }
 
         /// <summary>
         /// Gets or sets PreparingUtcTimestamp. The time when the repair task entered the Preparing state.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 17)]
+        [Parameter(Mandatory = false, Position = 18)]
         public DateTime? PreparingUtcTimestamp { get; set; }
 
         /// <summary>
         /// Gets or sets ApprovedUtcTimestamp. The time when the repair task entered the Approved state
         /// </summary>
-        [Parameter(Mandatory = false, Position = 18)]
+        [Parameter(Mandatory = false, Position = 19)]
         public DateTime? ApprovedUtcTimestamp { get; set; }
 
         /// <summary>
         /// Gets or sets ExecutingUtcTimestamp. The time when the repair task entered the Executing state
         /// </summary>
-        [Parameter(Mandatory = false, Position = 19)]
+        [Parameter(Mandatory = false, Position = 20)]
         public DateTime? ExecutingUtcTimestamp { get; set; }
 
         /// <summary>
         /// Gets or sets RestoringUtcTimestamp. The time when the repair task entered the Restoring state
         /// </summary>
-        [Parameter(Mandatory = false, Position = 20)]
+        [Parameter(Mandatory = false, Position = 21)]
         public DateTime? RestoringUtcTimestamp { get; set; }
 
         /// <summary>
         /// Gets or sets CompletedUtcTimestamp. The time when the repair task entered the Completed state
         /// </summary>
-        [Parameter(Mandatory = false, Position = 21)]
+        [Parameter(Mandatory = false, Position = 22)]
         public DateTime? CompletedUtcTimestamp { get; set; }
 
         /// <summary>
         /// Gets or sets PreparingHealthCheckStartUtcTimestamp. The time when the repair task started the health check in the
         /// Preparing state.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 22)]
+        [Parameter(Mandatory = false, Position = 23)]
         public DateTime? PreparingHealthCheckStartUtcTimestamp { get; set; }
 
         /// <summary>
         /// Gets or sets PreparingHealthCheckEndUtcTimestamp. The time when the repair task completed the health check in the
         /// Preparing state.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 23)]
+        [Parameter(Mandatory = false, Position = 24)]
         public DateTime? PreparingHealthCheckEndUtcTimestamp { get; set; }
 
         /// <summary>
         /// Gets or sets RestoringHealthCheckStartUtcTimestamp. The time when the repair task started the health check in the
         /// Restoring state.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 24)]
+        [Parameter(Mandatory = false, Position = 25)]
         public DateTime? RestoringHealthCheckStartUtcTimestamp { get; set; }
 
         /// <summary>
         /// Gets or sets RestoringHealthCheckEndUtcTimestamp. The time when the repair task completed the health check in the
         /// Restoring state.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 25)]
+        [Parameter(Mandatory = false, Position = 26)]
         public DateTime? RestoringHealthCheckEndUtcTimestamp { get; set; }
 
         /// <summary>
@@ -208,7 +209,7 @@ namespace Microsoft.ServiceFabric.Powershell.Http
         /// Specifies the workflow state of a repair task's health check. This type supports the Service Fabric platform; it is
         /// not meant to be used directly from your code.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 26)]
+        [Parameter(Mandatory = false, Position = 27)]
         public RepairTaskHealthCheckState? PreparingHealthCheckState { get; set; }
 
         /// <summary>
@@ -218,46 +219,58 @@ namespace Microsoft.ServiceFabric.Powershell.Http
         /// Specifies the workflow state of a repair task's health check. This type supports the Service Fabric platform; it is
         /// not meant to be used directly from your code.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 27)]
+        [Parameter(Mandatory = false, Position = 28)]
         public RepairTaskHealthCheckState? RestoringHealthCheckState { get; set; }
 
         /// <summary>
         /// Gets or sets PerformPreparingHealthCheck. A value to determine if health checks will be performed when the repair
         /// task enters the Preparing state.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 28)]
+        [Parameter(Mandatory = false, Position = 29)]
         public bool? PerformPreparingHealthCheck { get; set; }
 
         /// <summary>
         /// Gets or sets PerformRestoringHealthCheck. A value to determine if health checks will be performed when the repair
         /// task enters the Restoring state.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 29)]
+        [Parameter(Mandatory = false, Position = 30)]
         public bool? PerformRestoringHealthCheck { get; set; }
+
+        /// <summary>
+        /// Gets or sets ServiceId. The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </summary>
+        [Parameter(Mandatory = false, Position = 31)]
+        public string ServiceId { get; set; }
 
         /// <inheritdoc/>
         protected override void ProcessRecordInternal()
         {
             RepairTargetDescriptionBase repairTargetDescriptionBase = null;
-            if (this.Node.IsPresent)
+            if (this.External.IsPresent)
+            {
+                repairTargetDescriptionBase = new ExternalRepairTargetDescription();
+            }
+            else if (this.Node.IsPresent)
             {
                 repairTargetDescriptionBase = new NodeRepairTargetDescription(
                     nodeNames: this.NodeNames);
             }
-            else if (this.External.IsPresent)
-            {
-                repairTargetDescriptionBase = new ExternalRepairTargetDescription();
-            }
 
             RepairImpactDescriptionBase repairImpactDescriptionBase = null;
-            if (this.Node.IsPresent)
+            if (this.External.IsPresent)
+            {
+                repairImpactDescriptionBase = new ExternalRepairImpactDescription(
+                    externalImpactInfo: this.ExternalImpactInfo);
+            }
+            else if (this.Node.IsPresent)
             {
                 repairImpactDescriptionBase = new NodeRepairImpactDescription(
                     nodeImpactList: this.NodeImpactList);
-            }
-            else if (this.External.IsPresent && this.ExternalImpactLevel != null)
-            {
-                repairImpactDescriptionBase = new ExternalRepairImpactDescription(this.ExternalImpactLevel);
             }
 
             var repairTaskHistory = new RepairTaskHistory(
@@ -293,8 +306,9 @@ namespace Microsoft.ServiceFabric.Powershell.Http
             performPreparingHealthCheck: this.PerformPreparingHealthCheck,
             performRestoringHealthCheck: this.PerformRestoringHealthCheck);
 
-            var result = this.RepairClient.UpdateRepairExecutionStateAsync(
+            var result = this.ServiceFabricClient.Repairs.UpdateRepairExecutionStateAsync(
                 repairTask: repairTask,
+                serviceId: this.ServiceId,
                 cancellationToken: this.CancellationToken).GetAwaiter().GetResult();
 
             if (result != null)

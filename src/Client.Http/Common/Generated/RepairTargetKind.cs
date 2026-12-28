@@ -21,9 +21,8 @@ namespace Microsoft.ServiceFabric.Common
         Node,
 
         /// <summary>
-        /// The repair target is managed by an internal platform executor.
+        /// For internal use only. The repair target is a Service Fabric external operation.
         /// </summary>
-        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
         External,
     }
 }

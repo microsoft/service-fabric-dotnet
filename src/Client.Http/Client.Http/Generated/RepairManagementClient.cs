@@ -36,6 +36,7 @@ namespace Microsoft.ServiceFabric.Client.Http
         /// <inheritdoc />
         public Task<RepairTaskUpdateInfo> CreateRepairTaskAsync(
             RepairTask repairTask,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken))
         {
             repairTask.ThrowIfNull(nameof(repairTask));
@@ -44,7 +45,8 @@ namespace Microsoft.ServiceFabric.Client.Http
             var queryParams = new List<string>();
             
             // Append to queryParams if not null.
-            this.AddApiVersionAndServiceId(queryParams);
+            serviceId?.AddToQueryParameters(queryParams, $"ServiceId={serviceId}");
+            queryParams.Add(serviceId == null ? "api-version=6.0" : "api-version=12.1"); // Hand-coded: clusters older than 12.1 reject api-version=12.1
             url += "?" + string.Join("&", queryParams);
             
             string content;
@@ -71,6 +73,7 @@ namespace Microsoft.ServiceFabric.Client.Http
         /// <inheritdoc />
         public Task<RepairTaskUpdateInfo> CancelRepairTaskAsync(
             RepairTaskCancelDescription repairTaskCancelDescription,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken))
         {
             repairTaskCancelDescription.ThrowIfNull(nameof(repairTaskCancelDescription));
@@ -79,7 +82,8 @@ namespace Microsoft.ServiceFabric.Client.Http
             var queryParams = new List<string>();
             
             // Append to queryParams if not null.
-            this.AddApiVersionAndServiceId(queryParams);
+            serviceId?.AddToQueryParameters(queryParams, $"ServiceId={serviceId}");
+            queryParams.Add(serviceId == null ? "api-version=6.0" : "api-version=12.1"); // Hand-coded: clusters older than 12.1 reject api-version=12.1
             url += "?" + string.Join("&", queryParams);
             
             string content;
@@ -106,6 +110,7 @@ namespace Microsoft.ServiceFabric.Client.Http
         /// <inheritdoc />
         public Task DeleteRepairTaskAsync(
             RepairTaskDeleteDescription repairTaskDeleteDescription,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken))
         {
             repairTaskDeleteDescription.ThrowIfNull(nameof(repairTaskDeleteDescription));
@@ -114,7 +119,8 @@ namespace Microsoft.ServiceFabric.Client.Http
             var queryParams = new List<string>();
             
             // Append to queryParams if not null.
-            this.AddApiVersionAndServiceId(queryParams);
+            serviceId?.AddToQueryParameters(queryParams, $"ServiceId={serviceId}");
+            queryParams.Add(serviceId == null ? "api-version=6.0" : "api-version=12.1"); // Hand-coded: clusters older than 12.1 reject api-version=12.1
             url += "?" + string.Join("&", queryParams);
             
             string content;
@@ -143,9 +149,17 @@ namespace Microsoft.ServiceFabric.Client.Http
             string taskIdFilter = default(string),
             int? stateFilter = default(int?),
             string executorFilter = default(string),
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken))
         {
             var requestId = Guid.NewGuid().ToString();
+            // Hand-coded: generated code does not encode filters, and a reserved character such as # would drop ServiceId
+            if (serviceId != null)
+            {
+                taskIdFilter = taskIdFilter == null ? null : Uri.EscapeDataString(taskIdFilter);
+                executorFilter = executorFilter == null ? null : Uri.EscapeDataString(executorFilter);
+            }
+
             var url = "$/GetRepairTaskList";
             var queryParams = new List<string>();
             
@@ -153,7 +167,8 @@ namespace Microsoft.ServiceFabric.Client.Http
             taskIdFilter?.AddToQueryParameters(queryParams, $"TaskIdFilter={taskIdFilter}");
             stateFilter?.AddToQueryParameters(queryParams, $"StateFilter={stateFilter}");
             executorFilter?.AddToQueryParameters(queryParams, $"ExecutorFilter={executorFilter}");
-            this.AddApiVersionAndServiceId(queryParams);
+            serviceId?.AddToQueryParameters(queryParams, $"ServiceId={serviceId}");
+            queryParams.Add(serviceId == null ? "api-version=6.0" : "api-version=12.1"); // Hand-coded: clusters older than 12.1 reject api-version=12.1
             url += "?" + string.Join("&", queryParams);
             
             HttpRequestMessage RequestFunc()
@@ -171,6 +186,7 @@ namespace Microsoft.ServiceFabric.Client.Http
         /// <inheritdoc />
         public Task<RepairTaskUpdateInfo> ForceApproveRepairTaskAsync(
             RepairTaskApproveDescription repairTaskApproveDescription,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken))
         {
             repairTaskApproveDescription.ThrowIfNull(nameof(repairTaskApproveDescription));
@@ -179,7 +195,8 @@ namespace Microsoft.ServiceFabric.Client.Http
             var queryParams = new List<string>();
             
             // Append to queryParams if not null.
-            this.AddApiVersionAndServiceId(queryParams);
+            serviceId?.AddToQueryParameters(queryParams, $"ServiceId={serviceId}");
+            queryParams.Add(serviceId == null ? "api-version=6.0" : "api-version=12.1"); // Hand-coded: clusters older than 12.1 reject api-version=12.1
             url += "?" + string.Join("&", queryParams);
             
             string content;
@@ -206,6 +223,7 @@ namespace Microsoft.ServiceFabric.Client.Http
         /// <inheritdoc />
         public Task<RepairTaskUpdateInfo> UpdateRepairTaskHealthPolicyAsync(
             RepairTaskUpdateHealthPolicyDescription repairTaskUpdateHealthPolicyDescription,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken))
         {
             repairTaskUpdateHealthPolicyDescription.ThrowIfNull(nameof(repairTaskUpdateHealthPolicyDescription));
@@ -214,7 +232,8 @@ namespace Microsoft.ServiceFabric.Client.Http
             var queryParams = new List<string>();
             
             // Append to queryParams if not null.
-            this.AddApiVersionAndServiceId(queryParams);
+            serviceId?.AddToQueryParameters(queryParams, $"ServiceId={serviceId}");
+            queryParams.Add(serviceId == null ? "api-version=6.0" : "api-version=12.1"); // Hand-coded: clusters older than 12.1 reject api-version=12.1
             url += "?" + string.Join("&", queryParams);
             
             string content;
@@ -241,6 +260,7 @@ namespace Microsoft.ServiceFabric.Client.Http
         /// <inheritdoc />
         public Task<RepairTaskUpdateInfo> UpdateRepairExecutionStateAsync(
             RepairTask repairTask,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken))
         {
             repairTask.ThrowIfNull(nameof(repairTask));
@@ -249,7 +269,8 @@ namespace Microsoft.ServiceFabric.Client.Http
             var queryParams = new List<string>();
             
             // Append to queryParams if not null.
-            this.AddApiVersionAndServiceId(queryParams);
+            serviceId?.AddToQueryParameters(queryParams, $"ServiceId={serviceId}");
+            queryParams.Add(serviceId == null ? "api-version=6.0" : "api-version=12.1"); // Hand-coded: clusters older than 12.1 reject api-version=12.1
             url += "?" + string.Join("&", queryParams);
             
             string content;

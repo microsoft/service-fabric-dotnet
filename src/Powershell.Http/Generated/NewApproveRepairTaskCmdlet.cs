@@ -14,7 +14,7 @@ namespace Microsoft.ServiceFabric.Powershell.Http
     /// Forces the approval of the given repair task.
     /// </summary>
     [Cmdlet(VerbsCommon.New, "SFApproveRepairTask")]
-    public partial class NewApproveRepairTaskCmdlet : RepairCmdletBase
+    public partial class NewApproveRepairTaskCmdlet : CommonCmdletBase
     {
         /// <summary>
         /// Gets or sets TaskId. The ID of the repair task.
@@ -30,6 +30,17 @@ namespace Microsoft.ServiceFabric.Powershell.Http
         [Parameter(Mandatory = false, Position = 1)]
         public string Version { get; set; }
 
+        /// <summary>
+        /// Gets or sets ServiceId. The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </summary>
+        [Parameter(Mandatory = false, Position = 2)]
+        public string ServiceId { get; set; }
+
         /// <inheritdoc/>
         protected override void ProcessRecordInternal()
         {
@@ -37,8 +48,9 @@ namespace Microsoft.ServiceFabric.Powershell.Http
             taskId: this.TaskId,
             version: this.Version);
 
-            var result = this.RepairClient.ForceApproveRepairTaskAsync(
+            var result = this.ServiceFabricClient.Repairs.ForceApproveRepairTaskAsync(
                 repairTaskApproveDescription: repairTaskApproveDescription,
+                serviceId: this.ServiceId,
                 cancellationToken: this.CancellationToken).GetAwaiter().GetResult();
 
             if (result != null)

@@ -14,7 +14,7 @@ namespace Microsoft.ServiceFabric.Powershell.Http
     /// Deletes a completed repair task.
     /// </summary>
     [Cmdlet(VerbsCommon.Remove, "SFRepairTask")]
-    public partial class RemoveRepairTaskCmdlet : RepairCmdletBase
+    public partial class RemoveRepairTaskCmdlet : CommonCmdletBase
     {
         /// <summary>
         /// Gets or sets TaskId. The ID of the completed repair task to be deleted.
@@ -31,10 +31,21 @@ namespace Microsoft.ServiceFabric.Powershell.Http
         public string Version { get; set; }
 
         /// <summary>
+        /// Gets or sets ServiceId. The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </summary>
+        [Parameter(Mandatory = false, Position = 2)]
+        public string ServiceId { get; set; }
+
+        /// <summary>
         /// Gets or sets the force flag. If provided, then the destructive action will be performed without asking for
         /// confirmation prompt.
         /// </summary>
-        [Parameter(Mandatory = false, Position = 2)]
+        [Parameter(Mandatory = false, Position = 3)]
         public SwitchParameter Force { get; set; }
 
         /// <inheritdoc/>
@@ -46,8 +57,9 @@ namespace Microsoft.ServiceFabric.Powershell.Http
 
             if (((this.Force != null) && this.Force) || this.ShouldContinue(string.Empty, string.Empty))
             {
-                this.RepairClient.DeleteRepairTaskAsync(
+                this.ServiceFabricClient.Repairs.DeleteRepairTaskAsync(
                     repairTaskDeleteDescription: repairTaskDeleteDescription,
+                    serviceId: this.ServiceId,
                     cancellationToken: this.CancellationToken).GetAwaiter().GetResult();
 
                 Console.WriteLine("Success!");

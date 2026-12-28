@@ -35,6 +35,13 @@ namespace Microsoft.ServiceFabric.Client
         /// This API supports the Service Fabric platform; it is not meant to be used directly from your code.
         /// </remarks>
         /// <param name ="repairTask">Describes the repair task to be created or updated.</param>
+        /// <param name ="serviceId">The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </param>
         /// <param name ="cancellationToken">Cancels the client-side operation.</param>
         /// <returns>
         /// A task that represents the asynchronous operation.
@@ -45,6 +52,7 @@ namespace Microsoft.ServiceFabric.Client
         /// <exception cref="OperationCanceledException">Thrown when cancellation is requested for the cancellation token.</exception>
         Task<RepairTaskUpdateInfo> CreateRepairTaskAsync(
             RepairTask repairTask,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
@@ -54,6 +62,13 @@ namespace Microsoft.ServiceFabric.Client
         /// This API supports the Service Fabric platform; it is not meant to be used directly from your code.
         /// </remarks>
         /// <param name ="repairTaskCancelDescription">Describes the repair task to be cancelled.</param>
+        /// <param name ="serviceId">The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </param>
         /// <param name ="cancellationToken">Cancels the client-side operation.</param>
         /// <returns>
         /// A task that represents the asynchronous operation.
@@ -64,6 +79,7 @@ namespace Microsoft.ServiceFabric.Client
         /// <exception cref="OperationCanceledException">Thrown when cancellation is requested for the cancellation token.</exception>
         Task<RepairTaskUpdateInfo> CancelRepairTaskAsync(
             RepairTaskCancelDescription repairTaskCancelDescription,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
@@ -73,6 +89,13 @@ namespace Microsoft.ServiceFabric.Client
         /// This API supports the Service Fabric platform; it is not meant to be used directly from your code.
         /// </remarks>
         /// <param name ="repairTaskDeleteDescription">Describes the repair task to be deleted.</param>
+        /// <param name ="serviceId">The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </param>
         /// <param name ="cancellationToken">Cancels the client-side operation.</param>
         /// <returns>
         /// A task that represents the asynchronous operation.
@@ -83,6 +106,7 @@ namespace Microsoft.ServiceFabric.Client
         /// <exception cref="OperationCanceledException">Thrown when cancellation is requested for the cancellation token.</exception>
         Task DeleteRepairTaskAsync(
             RepairTaskDeleteDescription repairTaskDeleteDescription,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
@@ -105,6 +129,13 @@ namespace Microsoft.ServiceFabric.Client
         /// </param>
         /// <param name ="executorFilter">The name of the repair executor whose claimed tasks should be included in the
         /// list.</param>
+        /// <param name ="serviceId">The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </param>
         /// <param name ="cancellationToken">Cancels the client-side operation.</param>
         /// <returns>
         /// A task that represents the asynchronous operation.
@@ -117,6 +148,7 @@ namespace Microsoft.ServiceFabric.Client
             string taskIdFilter = default(string),
             int? stateFilter = default(int?),
             string executorFilter = default(string),
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
@@ -126,6 +158,13 @@ namespace Microsoft.ServiceFabric.Client
         /// This API supports the Service Fabric platform; it is not meant to be used directly from your code.
         /// </remarks>
         /// <param name ="repairTaskApproveDescription">Describes the repair task to be approved.</param>
+        /// <param name ="serviceId">The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </param>
         /// <param name ="cancellationToken">Cancels the client-side operation.</param>
         /// <returns>
         /// A task that represents the asynchronous operation.
@@ -136,6 +175,7 @@ namespace Microsoft.ServiceFabric.Client
         /// <exception cref="OperationCanceledException">Thrown when cancellation is requested for the cancellation token.</exception>
         Task<RepairTaskUpdateInfo> ForceApproveRepairTaskAsync(
             RepairTaskApproveDescription repairTaskApproveDescription,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
@@ -146,6 +186,13 @@ namespace Microsoft.ServiceFabric.Client
         /// </remarks>
         /// <param name ="repairTaskUpdateHealthPolicyDescription">Describes the repair task healthy policy to be
         /// updated.</param>
+        /// <param name ="serviceId">The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </param>
         /// <param name ="cancellationToken">Cancels the client-side operation.</param>
         /// <returns>
         /// A task that represents the asynchronous operation.
@@ -156,6 +203,7 @@ namespace Microsoft.ServiceFabric.Client
         /// <exception cref="OperationCanceledException">Thrown when cancellation is requested for the cancellation token.</exception>
         Task<RepairTaskUpdateInfo> UpdateRepairTaskHealthPolicyAsync(
             RepairTaskUpdateHealthPolicyDescription repairTaskUpdateHealthPolicyDescription,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken));
 
         /// <summary>
@@ -165,6 +213,13 @@ namespace Microsoft.ServiceFabric.Client
         /// This API supports the Service Fabric platform; it is not meant to be used directly from your code.
         /// </remarks>
         /// <param name ="repairTask">Describes the repair task to be created or updated.</param>
+        /// <param name ="serviceId">The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </param>
         /// <param name ="cancellationToken">Cancels the client-side operation.</param>
         /// <returns>
         /// A task that represents the asynchronous operation.
@@ -175,6 +230,7 @@ namespace Microsoft.ServiceFabric.Client
         /// <exception cref="OperationCanceledException">Thrown when cancellation is requested for the cancellation token.</exception>
         Task<RepairTaskUpdateInfo> UpdateRepairExecutionStateAsync(
             RepairTask repairTask,
+            string serviceId = default(string),
             CancellationToken cancellationToken = default(CancellationToken));
     }
 }

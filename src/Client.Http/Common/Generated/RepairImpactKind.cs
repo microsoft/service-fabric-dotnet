@@ -21,9 +21,8 @@ namespace Microsoft.ServiceFabric.Common
         Node,
 
         /// <summary>
-        /// The repair impact is managed by an internal platform executor.
+        /// For internal use only. The repair impact is that of a custom cluster operation.
         /// </summary>
-        [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
         External,
     }
 }

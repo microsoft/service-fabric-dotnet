@@ -32,6 +32,13 @@
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
   <ItemGroup>
+    <!--
+      YamlDotNet before 18.1.2 can exhaust the stack (recursive node hashing). 18.1.2 is not binary-compatible with
+      refs/*.dll, which only New-SFMeshResourceDeployment uses. Remove this when they are rebuilt or removed.
+    -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-r5w3-c3gf-w53h" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="..\..\refs\SfSbzYamlMergeLib.dll" />
     <Reference Include="..\..\refs\Microsoft.ServiceFabric.YamlUtils.dll" />
   </ItemGroup>

@@ -14,6 +14,24 @@ namespace Microsoft.ServiceFabric.Client.Http
     /// </summary>
     public static class ServiceFabricClientBuilderExtensions
     {
+        /// <summary>Configures additional server certificate validation.</summary>
+        /// <param name="builder">The client builder.</param>
+        /// <param name="callback">The callback that runs before the existing validator.</param>
+        /// <returns>The client builder.</returns>
+        /// <exception cref="ArgumentNullException">The builder or callback is null.</exception>
+        public static ServiceFabricClientBuilder UseExtendedServerValidation(
+            this ServiceFabricClientBuilder builder,
+            ServerCertificateCustomValidationCallback callback)
+        {
+            if (builder == null)
+                throw new ArgumentNullException(nameof(builder));
+            if (callback == null)
+                throw new ArgumentNullException(nameof(callback));
+
+            builder.Container[typeof(ServerCertificateCustomValidationCallback)] = callback;
+            return builder;
+        }
+
         /// <summary>
         /// Configure IServiceFabricClientBuilder to create IServiceFabricClient implementation which communicates with Service Fabric cluster via the REST http gateway using the provided HttpClientHandler and DelegatingHandlers.
         /// </summary>

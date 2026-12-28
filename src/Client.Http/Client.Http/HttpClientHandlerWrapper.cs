@@ -12,13 +12,16 @@ namespace Microsoft.ServiceFabric.Client.Http
     sealed class HttpClientHandlerWrapper
     {
         readonly HttpClientHandler httpClientHandler;
+        readonly ServerCertificateCustomValidationCallback extendedServerValidation;
         ServerCertificateValidatorHttpWrapper serverCertValidator;
         SecurityType securityType;
         bool securityConfigured;
 
-        internal HttpClientHandlerWrapper(HttpClientHandler httpClientHandler)
+        internal HttpClientHandlerWrapper(HttpClientHandler httpClientHandler,
+            ServerCertificateCustomValidationCallback extendedServerValidation = null)
         {
             this.httpClientHandler = httpClientHandler;
+            this.extendedServerValidation = extendedServerValidation;
             securityConfigured = false;
         }
 
@@ -35,7 +38,8 @@ namespace Microsoft.ServiceFabric.Client.Http
             if (settings.SecurityType == SecurityType.Claims)
             {
                 var claimsSettings = (ClaimsSecuritySettings)settings;
-                serverCertValidator = new ServerCertificateValidatorHttpWrapper(claimsSettings.RemoteX509SecuritySettings);
+                serverCertValidator = new ServerCertificateValidatorHttpWrapper(claimsSettings.RemoteX509SecuritySettings,
+                    extendedServerValidation);
 
                 // If remote server cert validation fails, HttpClient throws HttpRequestException which has different exception information on full dotnet framework
                 // and dotnet core, so ServerCertificateValidatorHttpWrapper.ValidateServerCertificate throws AuthenticationException which allows ServiceFabricHttpClient to detect it and make decisions.
@@ -47,7 +51,8 @@ namespace Microsoft.ServiceFabric.Client.Http
                 if (!httpClientHandler.ClientCertificates.Contains(x509Settings.ClientCertificate))
                     httpClientHandler.ClientCertificates.Add(x509Settings.ClientCertificate);
 
-                serverCertValidator = new ServerCertificateValidatorHttpWrapper(x509Settings.RemoteX509SecuritySettings);
+                serverCertValidator = new ServerCertificateValidatorHttpWrapper(x509Settings.RemoteX509SecuritySettings,
+                    extendedServerValidation);
 
                 // If remote server cert validation fails, HttpClient throws HttpRequestException which has different exception information on full dotnet framework
                 // and dotnet core, so ServerCertificateValidatorHttpWrapper.ValidateServerCertificate throws AuthenticationException which allows ServiceFabricHttpClient to detect it and make decisions.

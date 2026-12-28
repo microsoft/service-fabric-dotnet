@@ -90,6 +90,12 @@ namespace Microsoft.ServiceFabric.Powershell.Http
         public string[] ServerCertThumbprint { get; set; }
 
         /// <summary>
+        /// Gets or sets the switch to load the installed extended server certificate validator.
+        /// </summary>
+        [Parameter(Mandatory = false)]
+        public SwitchParameter UseExtendedServerValidation { get; set; }
+
+        /// <summary>
         /// Gets or sets client timeout in seconds used by underlying http client to wait before the request times out. The default value for
         /// this parameter is 90 seconds.
         /// </summary>
@@ -209,6 +215,14 @@ namespace Microsoft.ServiceFabric.Powershell.Http
 
             if (ClientTimeout != null)
                 builder.ConfigureClientSettings(settings => settings.ClientTimeout = TimeSpan.FromSeconds(ClientTimeout.Value));
+
+            if (UseExtendedServerValidation.IsPresent)
+            {
+                if (!X509Credential.IsPresent && !AzureActiveDirectory.IsPresent && !DSTS.IsPresent)
+                    throw new PSInvalidOperationException(Resource.ErrorExtendedServerValidationRequiresCertificateSecurity);
+
+                builder.UseExtendedServerValidation(ExtendedServerValidationLoader.Load());
+            }
 
             ServiceFabricHttpClient client = builder.BuildAsync(cancellationToken: CancellationToken).GetAwaiter().GetResult() as ServiceFabricHttpClient;
 

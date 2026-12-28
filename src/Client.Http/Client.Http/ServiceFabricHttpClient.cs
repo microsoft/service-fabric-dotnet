@@ -32,6 +32,7 @@ namespace Microsoft.ServiceFabric.Client.Http
         readonly SemaphoreSlim refreshSecurityLockObj = new SemaphoreSlim(1, 1);
         readonly Random rand = new Random();
         readonly TimeSpan maxRetryInterval = TimeSpan.FromSeconds(2);
+        readonly ServerCertificateCustomValidationCallback extendedServerValidation;
         SecurityType securityType = SecurityType.None;
         HttpClient httpClient = null;
         HttpClientHandler innerHandler;
@@ -73,7 +74,9 @@ namespace Microsoft.ServiceFabric.Client.Http
                 delegateHandlers = (DelegatingHandler[])builder.Container[typeof(DelegatingHandler[])];
 
             refreshSecuritySettingsFunc = SecuritySettingsFunc;
-            httpClientHandlerWrapper = new HttpClientHandlerWrapper(innerHandler);
+            builder.Container.TryGetValue(typeof(ServerCertificateCustomValidationCallback), out object callback);
+            extendedServerValidation = (ServerCertificateCustomValidationCallback)callback;
+            httpClientHandlerWrapper = new HttpClientHandlerWrapper(innerHandler, extendedServerValidation);
             ClientTypeHeaderValue = Constants.ClientlibClientTypeHeaderValue;
     }
 
@@ -463,6 +466,8 @@ namespace Microsoft.ServiceFabric.Client.Http
             var scheme = Uri.UriSchemeHttp;
             if (securityType == SecurityType.X509 || securityType == SecurityType.Claims)
                 scheme = Uri.UriSchemeHttps;
+            else if (extendedServerValidation != null)
+                throw new InvalidOperationException(SR.ErrorExtendedServerValidationRequiresCertificateSecurity);
 
             Uri invalidClusterEndpoint = ClusterEndpoints.FirstOrDefault(url => !string.Equals(url.Scheme, scheme, StringComparison.OrdinalIgnoreCase));
             if (invalidClusterEndpoint != null)

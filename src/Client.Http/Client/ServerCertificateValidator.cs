@@ -41,9 +41,6 @@ namespace Microsoft.ServiceFabric.Client
         /// </summary>
         internal bool ValidateCertificate(object sender, X509Certificate2 cert, X509Chain chain, SslPolicyErrors sslPolicyErrors)
         {
-            if (sslPolicyErrors == SslPolicyErrors.None)
-                return true;
-
             if (sslPolicyErrors == SslPolicyErrors.RemoteCertificateNotAvailable)
                 return false;
 
@@ -86,7 +83,7 @@ namespace Microsoft.ServiceFabric.Client
                 if (cert.GetNameInfo(X509NameType.SimpleName, false).Equals(x509Name.Name, StringComparison.CurrentCultureIgnoreCase) ||
                     cert.GetNameInfo(X509NameType.DnsName, false).Equals(x509Name.Name, StringComparison.CurrentCultureIgnoreCase))
                 {
-                    if (x509Name.IssuerCertThumbprint != null &&
+                    if (x509Name.IssuerCertThumbprint == null ||
                         IsServerCertIssuerThumbprintValid(chain, x509Name.IssuerCertThumbprint))
                         return true;
                 }

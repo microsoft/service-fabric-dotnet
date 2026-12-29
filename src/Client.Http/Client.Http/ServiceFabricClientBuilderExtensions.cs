@@ -14,11 +14,18 @@ namespace Microsoft.ServiceFabric.Client.Http
     /// </summary>
     public static class ServiceFabricClientBuilderExtensions
     {
-        /// <summary>Configures additional server certificate validation.</summary>
+        /// <summary>Configures a callback that checks the server certificate before the standard validation of the client.</summary>
         /// <param name="builder">The client builder.</param>
-        /// <param name="callback">The callback that runs before the existing validator.</param>
+        /// <param name="callback">
+        /// The callback. When it returns true or false, that result is final and the standard validation does not run.
+        /// When it returns null, the standard validation decides.
+        /// </param>
         /// <returns>The client builder.</returns>
         /// <exception cref="ArgumentNullException">The builder or callback is null.</exception>
+        /// <remarks>
+        /// Requires X509 or claims security. With any other security, <see cref="ServiceFabricClientBuilder.BuildAsync"/>
+        /// fails with <see cref="InvalidOperationException"/>.
+        /// </remarks>
         public static ServiceFabricClientBuilder UseExtendedServerValidation(
             this ServiceFabricClientBuilder builder,
             ServerCertificateCustomValidationCallback callback)

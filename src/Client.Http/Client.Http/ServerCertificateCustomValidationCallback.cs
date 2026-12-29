@@ -12,7 +12,10 @@ namespace Microsoft.ServiceFabric.Client.Http;
 /// <param name="chain">The chain that .NET built for the certificate. Do not dispose or keep it.</param>
 /// <param name="sslPolicyErrors">The errors that .NET found in the certificate.</param>
 /// <param name="serverCommonNames">The server common names in the current security settings. Empty if there are none.</param>
-/// <returns>True to accept the certificate, false to reject it, or null to use the standard validation.</returns>
+/// <returns>
+/// True to accept the certificate or false to reject it, in both cases without the standard validation.
+/// Null to let the standard validation decide.
+/// </returns>
 /// <remarks>Calls can run concurrently. If the callback throws, the connection fails.</remarks>
 public delegate bool? ServerCertificateCustomValidationCallback(
     X509Certificate2 certificate,

@@ -4,6 +4,9 @@
 // ------------------------------------------------------------
 
 using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Fuzzy;
@@ -180,6 +183,102 @@ namespace Microsoft.ServiceFabric.Actors.Runtime
                     ConsoleLogHelper.LogInfo("Waiting for reminders to load...");
                     Task.Delay(TimeSpan.FromMilliseconds(100)).GetAwaiter().GetResult();
                 }
+            }
+        }
+
+        public class FireReminderAsync : ActorManagerTest
+        {
+            static readonly TimeSpan oneTime = TimeSpan.FromMilliseconds(-1);
+
+            readonly ActorManager sut;
+            readonly ConcurrentDictionary<string, bool> deletedReminders = new ConcurrentDictionary<string, bool>();
+
+            public FireReminderAsync()
+            {
+                sut = new ActorManager(actorService, clock, diagnostics);
+
+                // With AutoDeleteOneTimeReminders, a fired one-time reminder is deleted from the state provider.
+                Mock.Get(actorService.StateProvider)
+                    .Setup(p => p.DeleteReminderAsync(It.IsAny<ActorId>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                    .Callback<ActorId, string, CancellationToken>((id, name, c) => deletedReminders.TryAdd(name, true))
+                    .Returns(Task.CompletedTask);
+            }
+
+            [Fact]
+            public async Task FiresOneTimeReminderOrphanedFromActorReminderDictionaryAfterGarbageCollection()
+            {
+                (string name, WeakReference reminder) = RegisterOrphanedReminder(TimeSpan.FromSeconds(3));
+                Assert.False(sut.Test_ReminderDictionaryHasEntry(actorId));
+
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+
+                Assert.True(reminder.IsAlive, "Armed timer should keep the orphaned reminder reachable.");
+                Assert.True(await WaitUntil(() => deletedReminders.ContainsKey(name), TimeSpan.FromSeconds(30)));
+            }
+
+            [Fact]
+            public async Task KeepsReminderRegisteredConcurrentlyWithAutoDeleteOfLastFiredReminder()
+            {
+                const int iterations = 20_000;
+                List<string> orphaned = new List<string>();
+
+                for (int i = 0; i < iterations; i++)
+                {
+                    ActorId id = ActorId.CreateRandom();
+                    var fired = (ActorReminder)await sut.RegisterOrUpdateReminderAsync(id, "fired", null, TimeSpan.FromHours(1), oneTime, false);
+                    string name = Guid.NewGuid().ToString();
+                    int jitter = i % 32;
+
+                    // Start registration as soon as UnregisterReminderAsync disposes the fired reminder,
+                    // right before it checks whether the actor's reminder dictionary is empty.
+                    Task<IActorReminder> register = Task.Run(() =>
+                    {
+                        while (fired.IsValid())
+                        {
+                            Thread.SpinWait(1);
+                        }
+
+                        Thread.SpinWait(jitter);
+                        return sut.RegisterOrUpdateReminderAsync(id, name, null, TimeSpan.FromHours(1), oneTime, false);
+                    });
+
+                    await sut.FireReminderAsync(fired);
+                    var registered = (ActorReminder)await register;
+
+                    if (!sut.Test_ReminderDictionaryHasEntry(id))
+                    {
+                        orphaned.Add(name);
+                    }
+
+                    registered.Dispose();
+                }
+
+                Assert.Empty(orphaned);
+            }
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            (string, WeakReference) RegisterOrphanedReminder(TimeSpan dueTime)
+            {
+                string name = Guid.NewGuid().ToString();
+                IActorReminder reminder = sut.RegisterOrUpdateReminderAsync(actorId, name, null, dueTime, oneTime, false).GetAwaiter().GetResult();
+
+                // Reproduce the state left by the race: the reminder is armed, but its dictionary is no longer reachable.
+                sut.Field<ConcurrentDictionary<ActorId, ConcurrentDictionary<string, ActorReminder>>>().Value.TryRemove(actorId, out _);
+
+                return (name, new WeakReference(reminder));
+            }
+
+            static async Task<bool> WaitUntil(Func<bool> condition, TimeSpan timeout)
+            {
+                DateTime deadline = DateTime.UtcNow + timeout;
+                while (!condition() && DateTime.UtcNow < deadline)
+                {
+                    await Task.Delay(100);
+                }
+
+                return condition();
             }
         }
 

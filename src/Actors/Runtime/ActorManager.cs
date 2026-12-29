@@ -35,6 +35,9 @@ namespace Microsoft.ServiceFabric.Actors.Runtime
         readonly ActorMethodContext reminderMethodContext;
         readonly ConcurrentDictionary<ActorId, ActorBase> activeActors;
         readonly ConcurrentDictionary<ActorId, ConcurrentDictionary<string, ActorReminder>> remindersByActorId;
+
+        // Prevents removal of an actor's empty reminder dictionary while a reminder is being added to it.
+        readonly object remindersByActorIdLock = new object();
         readonly IActorEventManager eventManager;
         bool isClosed;
 
@@ -362,29 +365,32 @@ namespace Microsoft.ServiceFabric.Actors.Runtime
                 await this.StateProvider.DeleteReminderAsync(actorId, reminderName);
             }
 
-            if (this.remindersByActorId.TryGetValue(actorId, out var actorReminders))
+            lock (this.remindersByActorIdLock)
             {
-                if (actorReminders.TryRemove(reminderName, out var reminder))
+                if (this.remindersByActorId.TryGetValue(actorId, out var actorReminders))
                 {
-                    reminder.Dispose();
-
-                    // If this was last reminder for this actor, remove entry for actor.
-                    // Though space occupied by entry is small, for application that
-                    // create and delete actors at high frequency, this will start
-                    // piling up redundant memory until the current primary failover happens.
-                    if (actorReminders.Count == 0)
+                    if (actorReminders.TryRemove(reminderName, out var reminder))
                     {
-                        this.remindersByActorId.TryRemove(actorId, out actorReminders);
+                        reminder.Dispose();
+
+                        // If this was last reminder for this actor, remove entry for actor.
+                        // Though space occupied by entry is small, for application that
+                        // create and delete actors at high frequency, this will start
+                        // piling up redundant memory until the current primary failover happens.
+                        if (actorReminders.Count == 0)
+                        {
+                            this.remindersByActorId.TryRemove(actorId, out actorReminders);
+                        }
+                    }
+                    else
+                    {
+                        throw new ReminderNotFoundException(string.Format(SR.ReminderNotFound, reminderName, actorId));
                     }
                 }
                 else
                 {
                     throw new ReminderNotFoundException(string.Format(SR.ReminderNotFound, reminderName, actorId));
                 }
-            }
-            else
-            {
-                throw new ReminderNotFoundException(string.Format(SR.ReminderNotFound, reminderName, actorId));
             }
         }
 
@@ -1203,18 +1209,22 @@ namespace Microsoft.ServiceFabric.Actors.Runtime
                 this.ActorService.Context,
                 actorReminder);
 
-            var reminderDictionary = this.remindersByActorId.GetOrAdd(
-                actorReminder.OwnerActorId,
-                k => new ConcurrentDictionary<string, ActorReminder>());
+            ConcurrentDictionary<string, ActorReminder> reminderDictionary;
+            lock (this.remindersByActorIdLock)
+            {
+                reminderDictionary = this.remindersByActorId.GetOrAdd(
+                    actorReminder.OwnerActorId,
+                    k => new ConcurrentDictionary<string, ActorReminder>());
 
-            reminderDictionary.AddOrUpdate(
-                actorReminder.Name,
-                actorReminder,
-                (k, v) =>
-                {
-                    v.Dispose();
-                    return actorReminder;
-                });
+                reminderDictionary.AddOrUpdate(
+                    actorReminder.Name,
+                    actorReminder,
+                    (k, v) =>
+                    {
+                        v.Dispose();
+                        return actorReminder;
+                    });
+            }
 
             try
             {

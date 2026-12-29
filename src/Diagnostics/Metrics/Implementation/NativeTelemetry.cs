@@ -21,6 +21,19 @@ namespace Microsoft.ServiceFabric.Diagnostics.Metrics.Implementation
             return meterProvider;
         }
 
+        /// <exception cref="System.NotSupportedException">The Service Fabric runtime does not support typed meter dimensions.</exception>
+        internal static IFabricMeterProvider3 FabricCreateMeterProvider3()
+        {
+            IFabricMeterProvider2 meterProvider = FabricCreateMeterProvider();
+            if (meterProvider is IFabricMeterProvider3 meterProvider3)
+            {
+                return meterProvider3;
+            }
+
+            _ = System.Fabric.Interop.Utility.FinalReleaseComObject(meterProvider);
+            throw new System.NotSupportedException("The installed Service Fabric runtime does not support meters with typed dimensions. Upgrade the runtime or use IMeterProvider<TValueType>.");
+        }
+
         [LibraryImport("FabricTelemetry")]
         internal static
 #if NET

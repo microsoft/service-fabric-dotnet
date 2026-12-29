@@ -39,42 +39,42 @@ public abstract class ServerCertificateValidatorHttpWrapperTest
         readonly X509Certificate2 cert = Mock.Of<X509Certificate2>();
         readonly X509Chain chain = Mock.Of<X509Chain>();
 
+        // The standard validation decides on these two values alone, without looking at the certificate.
+        const SslPolicyErrors acceptedByStandardValidation = SslPolicyErrors.None;
+        const SslPolicyErrors rejectedByStandardValidation = SslPolicyErrors.RemoteCertificateNotAvailable;
+
         [Fact]
         public void ThrowsWhenExtendedValidationRejectsCertificateAcceptedByStandardValidation()
         {
-            const SslPolicyErrors sslPolicyErrors = SslPolicyErrors.None;
-            SetupExtendedServerValidation(sslPolicyErrors, false);
+            SetupExtendedServerValidation(acceptedByStandardValidation, false);
 
             _ = Assert.Throws<AuthenticationException>(
-                () => sut.ValidateServerCertificate(sender, cert, chain, sslPolicyErrors));
+                () => sut.ValidateServerCertificate(sender, cert, chain, acceptedByStandardValidation));
         }
 
         [Fact]
         public void ReturnsTrueWhenExtendedValidationAcceptsCertificateRejectedByStandardValidation()
         {
-            const SslPolicyErrors sslPolicyErrors = SslPolicyErrors.RemoteCertificateChainErrors;
-            SetupExtendedServerValidation(sslPolicyErrors, true);
+            SetupExtendedServerValidation(rejectedByStandardValidation, true);
 
-            Assert.True(sut.ValidateServerCertificate(sender, cert, chain, sslPolicyErrors));
+            Assert.True(sut.ValidateServerCertificate(sender, cert, chain, rejectedByStandardValidation));
         }
 
         [Fact]
         public void ReturnsTrueWhenExtendedValidationDefersToStandardValidationThatAcceptsCertificate()
         {
-            const SslPolicyErrors sslPolicyErrors = SslPolicyErrors.None;
-            SetupExtendedServerValidation(sslPolicyErrors, null);
+            SetupExtendedServerValidation(acceptedByStandardValidation, null);
 
-            Assert.True(sut.ValidateServerCertificate(sender, cert, chain, sslPolicyErrors));
+            Assert.True(sut.ValidateServerCertificate(sender, cert, chain, acceptedByStandardValidation));
         }
 
         [Fact]
         public void ThrowsWhenExtendedValidationDefersToStandardValidationThatRejectsCertificate()
         {
-            const SslPolicyErrors sslPolicyErrors = SslPolicyErrors.RemoteCertificateNotAvailable;
-            SetupExtendedServerValidation(sslPolicyErrors, null);
+            SetupExtendedServerValidation(rejectedByStandardValidation, null);
 
             _ = Assert.Throws<AuthenticationException>(
-                () => sut.ValidateServerCertificate(sender, cert, chain, sslPolicyErrors));
+                () => sut.ValidateServerCertificate(sender, cert, chain, rejectedByStandardValidation));
         }
 
         // Matching specific arguments verifies that the target passes them to the extended validation unchanged.

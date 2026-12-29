@@ -14,6 +14,8 @@ $assemblies = # Keep the list sorted with VSCode / Sort Lines Ascending
     "Microsoft.ServiceFabric.AspNetCore.Kestrel",
     "Microsoft.ServiceFabric.AspNetCore.Tests",
     "Microsoft.ServiceFabric.AspNetCore",
+    "Microsoft.ServiceFabric.Client.Http.Tests",
+    "Microsoft.ServiceFabric.Client.Http",
     "Microsoft.ServiceFabric.Data.Interfaces.Tests",
     "Microsoft.ServiceFabric.Data.Interfaces.V2.Tests",
     "Microsoft.ServiceFabric.Data.Interfaces.V2",

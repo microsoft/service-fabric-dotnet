@@ -4,7 +4,6 @@
 using System;
 using System.IO;
 using System.Reflection;
-using Microsoft.ServiceFabric.Client;
 using Microsoft.ServiceFabric.Client.Http;
 
 namespace Microsoft.ServiceFabric.Powershell.Http;
@@ -16,7 +15,7 @@ static class ExtendedServerValidationLoader
 
     internal static ServerCertificateCustomValidationCallback Load()
     {
-        string directory = Path.GetDirectoryName(typeof(ServiceFabricClientBuilder).Assembly.Location);
+        string directory = Path.GetDirectoryName(typeof(ExtendedServerValidationLoader).Assembly.Location);
         Assembly assembly = Assembly.LoadFrom(Path.Combine(directory, AssemblyFileName));
         object validator = Activator.CreateInstance(assembly.GetType(TypeName, throwOnError: true));
 

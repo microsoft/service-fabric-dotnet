@@ -123,6 +123,9 @@
   <data name="ErrorAAD" xml:space="preserve">
     <value>Error while getting access token from Azure Active Directory.</value>
   </data>
+  <data name="ErrorExtendedServerValidationNotSupported" xml:space="preserve">
+    <value>UseExtendedServerValidation is not supported in the current configuration. It is supported only in internal Service Fabric tooling drops.</value>
+  </data>
   <data name="ErrorExtendedServerValidationRequiresCertificateSecurity" xml:space="preserve">
     <value>UseExtendedServerValidation requires X509Credential, AzureActiveDirectory or DSTS.</value>
   </data>

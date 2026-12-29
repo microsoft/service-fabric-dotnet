@@ -51,4 +51,54 @@ namespace Microsoft.ServiceFabric.Diagnostics.Metrics
         /// <returns>A meter instance for recording values with three dimensions.</returns>
         IMeter3D<TValueType> CreateMeter(string metricNamespace, string name, string dimension1Name, string dimension2Name, string dimension3Name);
     }
+
+    /// <summary>
+    /// Provides factory methods for creating telemetry meters with typed dimensions.
+    /// </summary>
+    /// <remarks>
+    /// Supported value types are <see cref="long"/> and <see cref="TimeSpan"/> (recorded in milliseconds). Supported dimension types
+    /// are <see cref="bool"/>, enums, <see cref="Guid"/>, <see cref="long"/> and <see cref="string"/>. Enum values are recorded
+    /// as member names, or as decimal numbers when they do not match a member. Meters convert dimension values to text
+    /// in native code, so recording does not allocate managed memory.
+    /// </remarks>
+    interface IMeterProvider : IDisposable
+    {
+        /// <summary>
+        /// Creates a meter for recording telemetry values without dimensions.
+        /// </summary>
+        /// <param name="metricNamespace">The namespace for the metric.</param>
+        /// <param name="name">The name of the metric.</param>
+        /// <exception cref="NotSupportedException"><typeparamref name="TValue"/> is not supported.</exception>
+        IMeter<TValue> CreateMeter<TValue>(string metricNamespace, string name);
+
+        /// <summary>
+        /// Creates a meter for recording telemetry values with one dimension.
+        /// </summary>
+        /// <param name="metricNamespace">The namespace for the metric.</param>
+        /// <param name="name">The name of the metric.</param>
+        /// <param name="dimension1Name">The name of the first dimension.</param>
+        /// <exception cref="NotSupportedException">A type parameter is not supported.</exception>
+        IMeter<TValue, TDimension1> CreateMeter<TValue, TDimension1>(string metricNamespace, string name, string dimension1Name);
+
+        /// <summary>
+        /// Creates a meter for recording telemetry values with two dimensions.
+        /// </summary>
+        /// <param name="metricNamespace">The namespace for the metric.</param>
+        /// <param name="name">The name of the metric.</param>
+        /// <param name="dimension1Name">The name of the first dimension.</param>
+        /// <param name="dimension2Name">The name of the second dimension.</param>
+        /// <exception cref="NotSupportedException">A type parameter is not supported.</exception>
+        IMeter<TValue, TDimension1, TDimension2> CreateMeter<TValue, TDimension1, TDimension2>(string metricNamespace, string name, string dimension1Name, string dimension2Name);
+
+        /// <summary>
+        /// Creates a meter for recording telemetry values with three dimensions.
+        /// </summary>
+        /// <param name="metricNamespace">The namespace for the metric.</param>
+        /// <param name="name">The name of the metric.</param>
+        /// <param name="dimension1Name">The name of the first dimension.</param>
+        /// <param name="dimension2Name">The name of the second dimension.</param>
+        /// <param name="dimension3Name">The name of the third dimension.</param>
+        /// <exception cref="NotSupportedException">A type parameter is not supported.</exception>
+        IMeter<TValue, TDimension1, TDimension2, TDimension3> CreateMeter<TValue, TDimension1, TDimension2, TDimension3>(string metricNamespace, string name, string dimension1Name, string dimension2Name, string dimension3Name);
+    }
 }

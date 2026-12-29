@@ -3,6 +3,7 @@
 // Licensed under the MIT License (MIT). See License.txt in the repo root for license information.
 // ------------------------------------------------------------
 
+using System;
 using Microsoft.ServiceFabric.Diagnostics.Metrics.Implementation;
 using Xunit;
 
@@ -41,6 +42,20 @@ namespace Microsoft.ServiceFabric.Diagnostics.Metrics
             public void ReturnsNullMeterForThreeDimensions()
             {
                 Assert.IsType<NullMeter3D<TestValueType>>(sut.CreateMeter("namespace", "meterName", "stringDimension1", "stringDimension2", "stringDimension3"));
+            }
+        }
+
+        public class CreateTypedMeter : NullMeterProviderTest
+        {
+            readonly NullMeterProvider typedSut = new NullMeterProvider();
+
+            [Fact]
+            public void ReturnsNullMetersForAllDimensionCounts()
+            {
+                Assert.IsType<NullMeter<long>>(typedSut.CreateMeter<long>("namespace", "meterName"));
+                Assert.IsType<NullMeter<long, string>>(typedSut.CreateMeter<long, string>("namespace", "meterName", "d1"));
+                Assert.IsType<NullMeter<long, string, bool>>(typedSut.CreateMeter<long, string, bool>("namespace", "meterName", "d1", "d2"));
+                Assert.IsType<NullMeter<long, string, bool, Guid>>(typedSut.CreateMeter<long, string, bool, Guid>("namespace", "meterName", "d1", "d2", "d3"));
             }
         }
     }

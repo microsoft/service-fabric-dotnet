@@ -24,6 +24,5 @@
     <PackageVersion Include="Microsoft.Identity.Client" Version="4.83.3" />
     <PackageVersion Include="PowerShellStandard.Library" Version="5.1.1" />
     <PackageVersion Include="System.Diagnostics.DiagnosticSource" Version="8.0.1" /> <!-- M.I.C->6.0.1 -->
-    <PackageVersion Include="YamlDotNet" Version="8.1.2" /> <!-- refs/*.dll->8.1.2 -->
   </ItemGroup>
 </Project>

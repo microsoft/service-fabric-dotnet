@@ -156,7 +156,7 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
         /// A <see cref="Task"/> that represents outstanding operation. The result of the Task is
         /// the result from the function given in the argument.
         /// </returns>
-        /// <exception cref="OperationCanceledException">The operation has been canceled.</exception>
+        /// <exception cref="OperationCanceledException">The operation has been canceled or timed out. The <see cref="Exception.InnerException"/> is the last failure, if known.</exception>
         public virtual async Task<TResult> InvokeWithRetryAsync<TResult>(
             Func<TCommunicationClient, Task<TResult>> func,
             CancellationToken cancellationToken,
@@ -166,6 +166,8 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
 
             var totalretryCount = 0;
             string currentExceptionId = null;
+            Exception lastFailure = null;
+            CancellationToken callerCancellation = cancellationToken;
             CancellationTokenSource cancellationTokenSource = null;
             var traceId = requestId == default(Guid) ? Guid.NewGuid().ToString() : requestId.ToString();
             ClientRequestTracker.Set(traceId);
@@ -218,6 +220,10 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
                         exception = e;
                     }
 
+                    // A failure that follows cancellation by the caller may be caused by it. ClientRetryTimeout doesn't cancel calls.
+                    if (!callerCancellation.IsCancellationRequested)
+                        lastFailure = exception;
+
                     // The exception that is being processed by the factory could be because of the cancellation
                     // requested to the remote call, so not passing the same cancellation token to the api below
                     // to not let the regular exception processing be interrupted.
@@ -253,6 +259,10 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
 
                     await Task.Delay(retrydelay, cancellationToken);
                 }
+            }
+            catch (OperationCanceledException e) when (Utility.TryAddLastFailure(e, lastFailure, cancellationToken, out Exception canceled))
+            {
+                throw canceled;
             }
             finally
             {

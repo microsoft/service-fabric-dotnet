@@ -4,7 +4,10 @@
 // ------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
+using System.Formats.Asn1;
 using System.Linq;
+using System.Net.Http;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading;
@@ -49,7 +52,7 @@ namespace Microsoft.ServiceFabric.Client
             {
                 // Call the validator function for X509Name or Thumbprints.
                 if (remoteX509SecuritySettings.RemoteX509Names != null)
-                    return ValidateServerCertificateX509Name(cert, chain, sslPolicyErrors);
+                    return ValidateServerCertificateX509Name(sender, cert, chain, sslPolicyErrors);
                 else if (remoteX509SecuritySettings.RemoteCertThumbprints != null)
                     return ValidateServerCertificateWithThumbprint(cert, chain, sslPolicyErrors);
             }
@@ -61,7 +64,7 @@ namespace Microsoft.ServiceFabric.Client
             return false;
         }
 
-        bool ValidateServerCertificateX509Name(X509Certificate2 cert, X509Chain chain, SslPolicyErrors sslPolicyErrors)
+        bool ValidateServerCertificateX509Name(object sender, X509Certificate2 cert, X509Chain chain, SslPolicyErrors sslPolicyErrors)
         {
             // SelfSigned certificates will only be verified with X509 name when chain build succeeds.
             // so it must be copied to TrustedRoot or TrustedPeople
@@ -78,10 +81,16 @@ namespace Microsoft.ServiceFabric.Client
                 // only OfflineRevocation was found, continue with validation.
             }
 
+            string requestHost = ((HttpRequestMessage)sender).RequestUri.Host;
+            bool requestHostMatchesCert = (sslPolicyErrors & SslPolicyErrors.RemoteCertificateNameMismatch) == 0;
+            
+            List<string> dnsNames = GetDnsNames(cert);
+
             foreach (X509Name x509Name in remoteX509SecuritySettings.RemoteX509Names)
             {
                 if (cert.GetNameInfo(X509NameType.SimpleName, false).Equals(x509Name.Name, StringComparison.CurrentCultureIgnoreCase) ||
-                    cert.GetNameInfo(X509NameType.DnsName, false).Equals(x509Name.Name, StringComparison.CurrentCultureIgnoreCase))
+                    dnsNames.Any(dnsName => IsDnsNameMatch(dnsName, x509Name.Name)) ||
+                    (requestHostMatchesCert && x509Name.Name.Equals(requestHost, StringComparison.OrdinalIgnoreCase)))
                 {
                     if (x509Name.IssuerCertThumbprint == null ||
                         IsServerCertIssuerThumbprintValid(chain, x509Name.IssuerCertThumbprint))
@@ -90,6 +99,48 @@ namespace Microsoft.ServiceFabric.Client
             }
 
             return false;
+        }
+
+        static bool IsDnsNameMatch(string dnsName, string name)
+        {
+            if (dnsName.Equals(name, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            // Check for wildcard match.
+            if (!dnsName.StartsWith("*.", StringComparison.Ordinal))
+                return false;
+
+            // The wildcard must be the entire first label.
+            int dot = name.IndexOf('.');
+            return dot > 0 && name.Substring(dot).Equals(dnsName.Substring(1), StringComparison.OrdinalIgnoreCase);
+        }
+
+        static List<string> GetDnsNames(X509Certificate2 cert)
+        {
+            List<string> dnsNames = [];
+
+            // 2.5.29.17 is the official ID for the Subject Alternative Name extension.
+            byte[] subjectAlternativeName = cert.Extensions["2.5.29.17"]?.RawData;
+            if (subjectAlternativeName == null)
+                return dnsNames;
+
+            try
+            {
+                Asn1Tag dnsNameTag = new(TagClass.ContextSpecific, 2);
+                AsnReader generalNames = new AsnReader(subjectAlternativeName, AsnEncodingRules.DER).ReadSequence();
+                while (generalNames.HasData)
+                    if (generalNames.PeekTag() == dnsNameTag)
+                        dnsNames.Add(generalNames.ReadCharacterString(UniversalTagNumber.IA5String, dnsNameTag));
+                    else
+                        // Skip non-DNS names.
+                        generalNames.ReadEncodedValue();
+            }
+            catch (AsnContentException)
+            {
+                return [];
+            }
+
+            return dnsNames;
         }
 
         bool IsServerCertIssuerThumbprintValid(X509Chain chain, string expectedIssuerThumbprints)

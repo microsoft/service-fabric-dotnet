@@ -8,6 +8,7 @@ namespace Microsoft.ServiceFabric.Services.Tests
     using System;
     using System.Collections.Generic;
     using System.Diagnostics;
+    using System.Fabric;
     using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
@@ -125,9 +126,115 @@ namespace Microsoft.ServiceFabric.Services.Tests
 
             Assert.True(sw.ElapsedMilliseconds > (long)clientRetryTimeout.TotalMilliseconds - StopwatchPrecisionMs, "Should be longer than the ClientRetryTimeout.");
             Assert.True(sw.ElapsedMilliseconds < (long)retryDelay.TotalMilliseconds, "Should return before the retry delay.");
+            Assert.IsType<InvalidOperationException>(result.ExceptionFromInvoke.InnerException); // Should have the last failure.
             Assert.IsAssignableFrom<OperationCanceledException>(result.ExceptionFromInvoke); // Should indicate a canceled operation.
             Assert.True(result.CallCount < retryCount, "Should cancel before token is signaled.");
             Assert.False(result.CancellationTokenSource.Token.IsCancellationRequested, "Cancellation should have occured due to the timer.");
+        }
+
+        [Fact]
+        public async Task CancelOnTimerDuringCallReportsItsFailure()
+        {
+            var timer = CancellationToken.None;
+            var failure = new InvalidOperationException();
+            var servicePartitionClient = CreateClient(TimeSpan.FromSeconds(1), onGetClient: (attempt, token) => timer = token);
+
+            var exception = await Assert.ThrowsAsync<TaskCanceledException>(() => servicePartitionClient.InvokeWithRetryAsync(client =>
+            {
+                timer.WaitHandle.WaitOne();
+                throw failure;
+            }));
+
+            Assert.Same(failure, exception.InnerException);
+        }
+
+        [Fact]
+        public async Task CancelGettingClientForRetryReportsLastFailure()
+        {
+            var failure = new InvalidOperationException();
+            var cancellation = new CancellationTokenSource();
+            var canceled = new OperationCanceledException(cancellation.Token);
+            var servicePartitionClient = CreateClient(Timeout.InfiniteTimeSpan, onGetClient: (attempt, token) =>
+            {
+                if (attempt == 2)
+                {
+                    cancellation.Cancel();
+                    throw canceled;
+                }
+            });
+
+            var actual = await Assert.ThrowsAsync<OperationCanceledException>(
+                () => servicePartitionClient.InvokeWithRetryAsync(client => throw failure, cancellation.Token));
+
+            Assert.Same(failure, actual.InnerException);
+            Assert.Equal(cancellation.Token, actual.CancellationToken);
+            Assert.Equal(canceled.Message, actual.Message);
+#if NET
+            Assert.StartsWith(canceled.StackTrace, actual.StackTrace);
+#endif
+        }
+
+        [Fact]
+        public async Task CancelRetriedCallReportsPreviousFailure()
+        {
+            var calls = 0;
+            var failures = new[] { new InvalidOperationException(), new InvalidOperationException() };
+            var cancellation = new CancellationTokenSource();
+            var servicePartitionClient = CreateClient(Timeout.InfiniteTimeSpan);
+
+            var actual = await Assert.ThrowsAsync<TaskCanceledException>(() => servicePartitionClient.InvokeWithRetryAsync(
+                client =>
+                {
+                    if (calls < failures.Length)
+                    {
+                        throw failures[calls++];
+                    }
+
+                    cancellation.Cancel();
+                    throw new FabricTransientException(); // Like FabricClient, when canceled
+                },
+                cancellation.Token));
+
+            Assert.Same(failures[1], actual.InnerException);
+            Assert.Equal(cancellation.Token, actual.CancellationToken);
+        }
+
+        [Fact]
+        public void OtherExceptionsAreNotReplaced()
+        {
+            var failure = new InvalidOperationException();
+            var ownTimeout = new TaskCanceledException();
+            var canceled = new CancellationToken(canceled: true);
+
+            Assert.False(Communication.Client.Utility.TryAddLastFailure(ownTimeout, null, canceled, out _));
+            Assert.False(Communication.Client.Utility.TryAddLastFailure(ownTimeout, failure, CancellationToken.None, out _));
+            Assert.False(Communication.Client.Utility.TryAddLastFailure(ownTimeout, ownTimeout, canceled, out _));
+            Assert.False(Communication.Client.Utility.TryAddLastFailure(new TaskCanceledException(null, failure), new TimeoutException(), canceled, out _));
+            Assert.False(Communication.Client.Utility.TryAddLastFailure(new CustomCanceledException(), failure, canceled, out _));
+        }
+
+        private static ServicePartitionClient<ICommunicationClient> CreateClient(
+            TimeSpan clientRetryTimeout,
+            Action<int, CancellationToken> onGetClient = null)
+        {
+            var attempt = 0;
+            var retrySettings = new OperationRetrySettings(clientRetryTimeout);
+            var mockFactory = Repository.Create<ICommunicationClientFactory<ICommunicationClient>>();
+            mockFactory
+                .Setup(f => f.GetClientAsync(ExampleUri, ExampleServicePartitionKey, ExampleTargetReplicaSelector, ExampleListenerName, retrySettings, It.IsAny<CancellationToken>()))
+                .Callback((Uri uri, Client.ServicePartitionKey key, TargetReplicaSelector selector, string name, OperationRetrySettings settings, CancellationToken token) => onGetClient?.Invoke(++attempt, token))
+                .ReturnsAsync(Mock.Of<ICommunicationClient>());
+            mockFactory
+                .Setup(f => f.ReportOperationExceptionAsync(It.IsAny<ICommunicationClient>(), It.IsAny<ExceptionInformation>(), retrySettings, CancellationToken.None))
+                .ReturnsAsync(new OperationRetryControl() { ShouldRetry = true, MaxRetryCount = int.MaxValue, GetRetryDelay = _ => TimeSpan.Zero });
+
+            return new ServicePartitionClient<ICommunicationClient>(
+                mockFactory.Object,
+                ExampleUri,
+                ExampleServicePartitionKey,
+                ExampleTargetReplicaSelector,
+                ExampleListenerName,
+                retrySettings);
         }
 
         private async Task<SetupCancelTestResult> SetupCancelTestAsync(
@@ -192,6 +299,10 @@ namespace Microsoft.ServiceFabric.Services.Tests
             }
 
             return new SetupCancelTestResult { CallCount = callCount, CancellationTokenSource = cts, ExceptionFromInvoke = e };
+        }
+
+        private class CustomCanceledException : OperationCanceledException
+        {
         }
 
         private class SetupCancelTestResult

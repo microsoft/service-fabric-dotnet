@@ -384,6 +384,7 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
             }
 
             string currentExceptionId = null;
+            Exception lastFailure = null;
             while (true)
             {
                 ExceptionHandlingResult result = null;
@@ -472,6 +473,10 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
                 }
                 catch (Exception e)
                 {
+                    // A failure that follows cancellation may be caused by it
+                    if (!cancellationToken.IsCancellationRequested)
+                        lastFailure = e;
+
                     ServiceTrace.Source.WriteInfoWithId(
                         TraceType,
                         requestId,
@@ -485,11 +490,17 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
                         retrySettings,
                         out result))
                     {
+                        if (Utility.TryAddLastFailure(e, lastFailure, cancellationToken, out Exception canceled))
+                            throw canceled;
+
                         throw;
                     }
 
                     if (result is ExceptionHandlingThrowResult throwResult)
                     {
+                        if (Utility.TryAddLastFailure(throwResult.ExceptionToThrow, lastFailure, cancellationToken, out Exception canceled))
+                            throw canceled;
+
                         if (ReferenceEquals(e, throwResult.ExceptionToThrow))
                         {
                             throw;
@@ -523,7 +534,14 @@ namespace Microsoft.ServiceFabric.Services.Communication.Client
 
                 doResolve = !retryResult.IsTransient;
                 var retryDelay = retryResult.GetRetryDelay(currentRetryCount++);
-                await Task.Delay(retryDelay, cancellationToken);
+                try
+                {
+                    await Task.Delay(retryDelay, cancellationToken);
+                }
+                catch (OperationCanceledException e) when (Utility.TryAddLastFailure(e, lastFailure, cancellationToken, out Exception canceled))
+                {
+                    throw canceled;
+                }
             }
         }
 

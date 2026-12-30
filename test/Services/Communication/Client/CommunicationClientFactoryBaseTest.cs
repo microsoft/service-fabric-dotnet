@@ -198,13 +198,76 @@ public abstract class CommunicationClientFactoryBaseTest : IDisposable
             Assert.Same(client, await waiting);
         }
 
+        [Fact]
+        public async Task ReportsLastFailureWhenCanceledBeforeRetry()
+        {
+            HandleFailure(isTransient: true, maxRetryCount: 2);
+            TestException lastFailure = new(fuzzy.String());
+            _ = protectedMembers.SetupSequence(_ => _.OpenClient(client, It.IsAny<CancellationToken>()))
+                .ThrowsAsync(failure)
+                .ThrowsAsync(lastFailure);
+            using CancellationTokenSource cancellation = new();
+            ExceptionHandlingResult result = new ExceptionHandlingRetryResult(lastFailure, isTransient: true, TimeSpan.Zero, maxRetryCount: 2);
+            _ = exceptionHandler
+                .Setup(_ => _.TryHandleException(It.Is<ExceptionInformation>(i => i.Exception == lastFailure), retrySettings, out result))
+                .Returns(() =>
+                {
+                    cancellation.Cancel();
+                    return true;
+                });
+
+            var exception = await Assert.ThrowsAsync<TaskCanceledException>(() =>
+                sut.GetClientAsync(serviceUri, partitionKey, targetReplicaSelector, listenerName, retrySettings, cancellation.Token));
+
+            Assert.Same(lastFailure, exception.InnerException);
+            Assert.Equal(cancellation.Token, exception.CancellationToken);
+        }
+
+        [Theory, InlineData(false), InlineData(true)]
+        public async Task ReportsLastFailureWhenRetryIsCanceled(bool isHandled)
+        {
+            HandleFailure(isTransient: false, maxRetryCount: 1);
+            _ = protectedMembers.Setup(_ => _.OpenClient(client, It.IsAny<CancellationToken>())).ThrowsAsync(failure);
+            using CancellationTokenSource cancellation = new();
+            OperationCanceledException canceled = new(cancellation.Token);
+            _ = Mock.Get(servicePartitionResolver)
+                .Setup(_ => _.ResolveAsync(It.IsAny<ResolvedServicePartition>(), It.IsAny<TimeSpan>(), It.IsAny<TimeSpan>(), cancellation.Token))
+                .Callback(cancellation.Cancel)
+                .ThrowsAsync(canceled);
+            ExceptionHandlingResult result = new ExceptionHandlingThrowResult { ExceptionToThrow = new OperationCanceledException(cancellation.Token) };
+            _ = exceptionHandler
+                .Setup(_ => _.TryHandleException(It.Is<ExceptionInformation>(i => i.Exception == canceled), retrySettings, out result))
+                .Returns(isHandled);
+
+            var exception = await Assert.ThrowsAsync<OperationCanceledException>(() =>
+                sut.GetClientAsync(serviceUri, partitionKey, targetReplicaSelector, listenerName, retrySettings, cancellation.Token));
+
+            Assert.Same(failure, exception.InnerException);
+            Assert.Equal(cancellation.Token, exception.CancellationToken);
+        }
+
+        [Fact]
+        public async Task DoesNotReportFailureCausedByCancellation()
+        {
+            HandleFailure(isTransient: false, maxRetryCount: 1);
+            using CancellationTokenSource cancellation = new();
+            _ = protectedMembers.Setup(_ => _.OpenClient(client, cancellation.Token))
+                .Callback(cancellation.Cancel)
+                .ThrowsAsync(failure); // Like FabricTransport, failing open after cancellation
+
+            var exception = await Assert.ThrowsAsync<TaskCanceledException>(() =>
+                sut.GetClientAsync(serviceUri, partitionKey, targetReplicaSelector, listenerName, retrySettings, cancellation.Token));
+
+            Assert.Null(exception.InnerException);
+        }
+
         Task<ICommunicationClient> GetClient() =>
             sut.GetClientAsync(serviceUri, partitionKey, targetReplicaSelector, listenerName, retrySettings, cancellationToken);
 
         // Without retries, requests throw AggregateException instead of retrying with mocks this test doesn't set up
-        void HandleFailure(bool isTransient)
+        void HandleFailure(bool isTransient, int maxRetryCount = 0)
         {
-            ExceptionHandlingResult result = new ExceptionHandlingRetryResult(failure, isTransient, TimeSpan.Zero, maxRetryCount: 0);
+            ExceptionHandlingResult result = new ExceptionHandlingRetryResult(failure, isTransient, TimeSpan.Zero, maxRetryCount);
             _ = exceptionHandler
                 .Setup(_ => _.TryHandleException(It.Is<ExceptionInformation>(i => i.Exception == failure && i.TargetReplica == targetReplicaSelector), retrySettings, out result))
                 .Returns(true);

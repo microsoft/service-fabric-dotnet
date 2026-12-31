@@ -19,5 +19,10 @@ namespace Microsoft.ServiceFabric.Common
         /// The repair impact affects a set of Service Fabric nodes.
         /// </summary>
         Node,
+
+        /// <summary>
+        /// For internal use only. The repair impact is that of a custom cluster operation.
+        /// </summary>
+        External,
     }
 }

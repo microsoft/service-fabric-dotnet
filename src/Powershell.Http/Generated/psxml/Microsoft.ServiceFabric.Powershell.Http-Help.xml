@@ -10580,6 +10580,12 @@
             <command:syntax>
                 <command:syntaxItem>
                     <maml:name>New-SFRepairTask</maml:name>
+                <command:parameter required="true">
+                        <maml:name>ExternalImpactInfo</maml:name>
+                </command:parameter>
+                </command:syntaxItem>
+                <command:syntaxItem>
+                    <maml:name>New-SFRepairTask</maml:name>
                 <command:parameter required="false">
                         <maml:name>NodeNames</maml:name>
                 </command:parameter>
@@ -10640,7 +10646,19 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="3">
+            <command:parameter required="true" position="3">
+                <maml:name>ExternalImpactInfo</maml:name>
+                <maml:Description>
+                    <maml:para>
+                    The expected impact of the repair.
+                    </maml:para>
+                </maml:Description>
+            <command:parameterValue required="true">ExternalImpact</command:parameterValue>
+                <dev:type>
+                    <maml:name>ExternalImpact</maml:name>
+                </dev:type>
+            </command:parameter>
+            <command:parameter required="false" position="4">
                 <maml:name>Version</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10657,7 +10675,7 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="4">
+            <command:parameter required="false" position="5">
                 <maml:name>Description</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10671,7 +10689,7 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="5">
+            <command:parameter required="false" position="6">
                 <maml:name>Flags</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10687,7 +10705,7 @@
                     <maml:name>int?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="6">
+            <command:parameter required="false" position="7">
                 <maml:name>NodeNames</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10699,7 +10717,7 @@
                     <maml:name>IEnumerable&lt;string&gt;</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="7">
+            <command:parameter required="false" position="8">
                 <maml:name>Executor</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10711,7 +10729,7 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="8">
+            <command:parameter required="false" position="9">
                 <maml:name>ExecutorData</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10723,7 +10741,7 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="9">
+            <command:parameter required="false" position="10">
                 <maml:name>NodeImpactList</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10735,7 +10753,7 @@
                     <maml:name>IEnumerable&lt;NodeImpact&gt;</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="10">
+            <command:parameter required="false" position="11">
                 <maml:name>ResultStatus</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10747,7 +10765,7 @@
                     <maml:name>ResultStatus?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="11">
+            <command:parameter required="false" position="12">
                 <maml:name>ResultCode</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10761,7 +10779,7 @@
                     <maml:name>int?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="12">
+            <command:parameter required="false" position="13">
                 <maml:name>ResultDetails</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10775,7 +10793,7 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="13">
+            <command:parameter required="false" position="14">
                 <maml:name>CreatedUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10787,7 +10805,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="14">
+            <command:parameter required="false" position="15">
                 <maml:name>ClaimedUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10799,7 +10817,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="15">
+            <command:parameter required="false" position="16">
                 <maml:name>PreparingUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10811,7 +10829,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="16">
+            <command:parameter required="false" position="17">
                 <maml:name>ApprovedUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10823,7 +10841,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="17">
+            <command:parameter required="false" position="18">
                 <maml:name>ExecutingUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10835,7 +10853,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="18">
+            <command:parameter required="false" position="19">
                 <maml:name>RestoringUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10847,7 +10865,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="19">
+            <command:parameter required="false" position="20">
                 <maml:name>CompletedUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10859,7 +10877,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="20">
+            <command:parameter required="false" position="21">
                 <maml:name>PreparingHealthCheckStartUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10871,7 +10889,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="21">
+            <command:parameter required="false" position="22">
                 <maml:name>PreparingHealthCheckEndUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10883,7 +10901,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="22">
+            <command:parameter required="false" position="23">
                 <maml:name>RestoringHealthCheckStartUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10895,7 +10913,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="23">
+            <command:parameter required="false" position="24">
                 <maml:name>RestoringHealthCheckEndUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10907,7 +10925,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="24">
+            <command:parameter required="false" position="25">
                 <maml:name>PreparingHealthCheckState</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10922,7 +10940,7 @@
                     <maml:name>RepairTaskHealthCheckState?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="25">
+            <command:parameter required="false" position="26">
                 <maml:name>RestoringHealthCheckState</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10937,7 +10955,7 @@
                     <maml:name>RepairTaskHealthCheckState?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="26">
+            <command:parameter required="false" position="27">
                 <maml:name>PerformPreparingHealthCheck</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10949,7 +10967,7 @@
                     <maml:name>bool?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="27">
+            <command:parameter required="false" position="28">
                 <maml:name>PerformRestoringHealthCheck</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -10959,6 +10977,22 @@
             <command:parameterValue required="false">bool?</command:parameterValue>
                 <dev:type>
                     <maml:name>bool?</maml:name>
+                </dev:type>
+            </command:parameter>
+            <command:parameter required="false" position="29">
+                <maml:name>ServiceId</maml:name>
+                <maml:Description>
+                    <maml:para>
+                    The identity of the Repair Manager service. This is the full name of the service without the 'fabric:' URI scheme and with '~' in place of '/'.
+                    For example, System~RepairManagerService~public-a selects the External Repair Manager service fabric:/System/RepairManagerService/public-a.
+                    Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+                    This parameter requires api-version 12.1 or later.
+                    
+                    </maml:para>
+                </maml:Description>
+            <command:parameterValue required="false">string</command:parameterValue>
+                <dev:type>
+                    <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
             </command:parameters>
@@ -11015,6 +11049,22 @@
                     <maml:name>bool?</maml:name>
                 </dev:type>
             </command:parameter>
+            <command:parameter required="false" position="3">
+                <maml:name>ServiceId</maml:name>
+                <maml:Description>
+                    <maml:para>
+                    The identity of the Repair Manager service. This is the full name of the service without the 'fabric:' URI scheme and with '~' in place of '/'.
+                    For example, System~RepairManagerService~public-a selects the External Repair Manager service fabric:/System/RepairManagerService/public-a.
+                    Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+                    This parameter requires api-version 12.1 or later.
+                    
+                    </maml:para>
+                </maml:Description>
+            <command:parameterValue required="false">string</command:parameterValue>
+                <dev:type>
+                    <maml:name>string</maml:name>
+                </dev:type>
+            </command:parameter>
             </command:parameters>
     </command:command>
     <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
@@ -11050,6 +11100,22 @@
                 <maml:Description>
                     <maml:para>
                     The current version number of the repair task. If non-zero, then the request will only succeed if this value matches the actual current version of the repair task. If zero, then no version check is performed.
+                    </maml:para>
+                </maml:Description>
+            <command:parameterValue required="false">string</command:parameterValue>
+                <dev:type>
+                    <maml:name>string</maml:name>
+                </dev:type>
+            </command:parameter>
+            <command:parameter required="false" position="2">
+                <maml:name>ServiceId</maml:name>
+                <maml:Description>
+                    <maml:para>
+                    The identity of the Repair Manager service. This is the full name of the service without the 'fabric:' URI scheme and with '~' in place of '/'.
+                    For example, System~RepairManagerService~public-a selects the External Repair Manager service fabric:/System/RepairManagerService/public-a.
+                    Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+                    This parameter requires api-version 12.1 or later.
+                    
                     </maml:para>
                 </maml:Description>
             <command:parameterValue required="false">string</command:parameterValue>
@@ -11120,6 +11186,22 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
+            <command:parameter required="false" position="3">
+                <maml:name>ServiceId</maml:name>
+                <maml:Description>
+                    <maml:para>
+                    The identity of the Repair Manager service. This is the full name of the service without the 'fabric:' URI scheme and with '~' in place of '/'.
+                    For example, System~RepairManagerService~public-a selects the External Repair Manager service fabric:/System/RepairManagerService/public-a.
+                    Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+                    This parameter requires api-version 12.1 or later.
+                    
+                    </maml:para>
+                </maml:Description>
+            <command:parameterValue required="false">string</command:parameterValue>
+                <dev:type>
+                    <maml:name>string</maml:name>
+                </dev:type>
+            </command:parameter>
             </command:parameters>
     </command:command>
     <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
@@ -11155,6 +11237,22 @@
                 <maml:Description>
                     <maml:para>
                     The current version number of the repair task. If non-zero, then the request will only succeed if this value matches the actual current version of the repair task. If zero, then no version check is performed.
+                    </maml:para>
+                </maml:Description>
+            <command:parameterValue required="false">string</command:parameterValue>
+                <dev:type>
+                    <maml:name>string</maml:name>
+                </dev:type>
+            </command:parameter>
+            <command:parameter required="false" position="2">
+                <maml:name>ServiceId</maml:name>
+                <maml:Description>
+                    <maml:para>
+                    The identity of the Repair Manager service. This is the full name of the service without the 'fabric:' URI scheme and with '~' in place of '/'.
+                    For example, System~RepairManagerService~public-a selects the External Repair Manager service fabric:/System/RepairManagerService/public-a.
+                    Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+                    This parameter requires api-version 12.1 or later.
+                    
                     </maml:para>
                 </maml:Description>
             <command:parameterValue required="false">string</command:parameterValue>
@@ -11228,6 +11326,22 @@
                     <maml:name>bool?</maml:name>
                 </dev:type>
             </command:parameter>
+            <command:parameter required="false" position="4">
+                <maml:name>ServiceId</maml:name>
+                <maml:Description>
+                    <maml:para>
+                    The identity of the Repair Manager service. This is the full name of the service without the 'fabric:' URI scheme and with '~' in place of '/'.
+                    For example, System~RepairManagerService~public-a selects the External Repair Manager service fabric:/System/RepairManagerService/public-a.
+                    Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+                    This parameter requires api-version 12.1 or later.
+                    
+                    </maml:para>
+                </maml:Description>
+            <command:parameterValue required="false">string</command:parameterValue>
+                <dev:type>
+                    <maml:name>string</maml:name>
+                </dev:type>
+            </command:parameter>
             </command:parameters>
     </command:command>
     <command:command xmlns:maml="http://schemas.microsoft.com/maml/2004/10" xmlns:command="http://schemas.microsoft.com/maml/dev/command/2004/10" xmlns:dev="http://schemas.microsoft.com/maml/dev/2004/10" xmlns:MSHelp="http://msdn.microsoft.com/mshelp">
@@ -11240,6 +11354,12 @@
                 </maml:description>
             </command:details>
             <command:syntax>
+                <command:syntaxItem>
+                    <maml:name>Update-SFRepairExecutionState</maml:name>
+                <command:parameter required="true">
+                        <maml:name>ExternalImpactInfo</maml:name>
+                </command:parameter>
+                </command:syntaxItem>
                 <command:syntaxItem>
                     <maml:name>Update-SFRepairExecutionState</maml:name>
                 <command:parameter required="false">
@@ -11292,7 +11412,19 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="3">
+            <command:parameter required="true" position="3">
+                <maml:name>ExternalImpactInfo</maml:name>
+                <maml:Description>
+                    <maml:para>
+                    The expected impact of the repair.
+                    </maml:para>
+                </maml:Description>
+            <command:parameterValue required="true">ExternalImpact</command:parameterValue>
+                <dev:type>
+                    <maml:name>ExternalImpact</maml:name>
+                </dev:type>
+            </command:parameter>
+            <command:parameter required="false" position="4">
                 <maml:name>Version</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11309,7 +11441,7 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="4">
+            <command:parameter required="false" position="5">
                 <maml:name>Description</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11323,7 +11455,7 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="5">
+            <command:parameter required="false" position="6">
                 <maml:name>Flags</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11339,7 +11471,7 @@
                     <maml:name>int?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="6">
+            <command:parameter required="false" position="7">
                 <maml:name>NodeNames</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11351,7 +11483,7 @@
                     <maml:name>IEnumerable&lt;string&gt;</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="7">
+            <command:parameter required="false" position="8">
                 <maml:name>Executor</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11363,7 +11495,7 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="8">
+            <command:parameter required="false" position="9">
                 <maml:name>ExecutorData</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11375,7 +11507,7 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="9">
+            <command:parameter required="false" position="10">
                 <maml:name>NodeImpactList</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11387,7 +11519,7 @@
                     <maml:name>IEnumerable&lt;NodeImpact&gt;</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="10">
+            <command:parameter required="false" position="11">
                 <maml:name>ResultStatus</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11399,7 +11531,7 @@
                     <maml:name>ResultStatus?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="11">
+            <command:parameter required="false" position="12">
                 <maml:name>ResultCode</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11413,7 +11545,7 @@
                     <maml:name>int?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="12">
+            <command:parameter required="false" position="13">
                 <maml:name>ResultDetails</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11427,7 +11559,7 @@
                     <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="13">
+            <command:parameter required="false" position="14">
                 <maml:name>CreatedUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11439,7 +11571,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="14">
+            <command:parameter required="false" position="15">
                 <maml:name>ClaimedUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11451,7 +11583,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="15">
+            <command:parameter required="false" position="16">
                 <maml:name>PreparingUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11463,7 +11595,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="16">
+            <command:parameter required="false" position="17">
                 <maml:name>ApprovedUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11475,7 +11607,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="17">
+            <command:parameter required="false" position="18">
                 <maml:name>ExecutingUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11487,7 +11619,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="18">
+            <command:parameter required="false" position="19">
                 <maml:name>RestoringUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11499,7 +11631,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="19">
+            <command:parameter required="false" position="20">
                 <maml:name>CompletedUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11511,7 +11643,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="20">
+            <command:parameter required="false" position="21">
                 <maml:name>PreparingHealthCheckStartUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11523,7 +11655,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="21">
+            <command:parameter required="false" position="22">
                 <maml:name>PreparingHealthCheckEndUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11535,7 +11667,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="22">
+            <command:parameter required="false" position="23">
                 <maml:name>RestoringHealthCheckStartUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11547,7 +11679,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="23">
+            <command:parameter required="false" position="24">
                 <maml:name>RestoringHealthCheckEndUtcTimestamp</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11559,7 +11691,7 @@
                     <maml:name>DateTime?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="24">
+            <command:parameter required="false" position="25">
                 <maml:name>PreparingHealthCheckState</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11574,7 +11706,7 @@
                     <maml:name>RepairTaskHealthCheckState?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="25">
+            <command:parameter required="false" position="26">
                 <maml:name>RestoringHealthCheckState</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11589,7 +11721,7 @@
                     <maml:name>RepairTaskHealthCheckState?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="26">
+            <command:parameter required="false" position="27">
                 <maml:name>PerformPreparingHealthCheck</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11601,7 +11733,7 @@
                     <maml:name>bool?</maml:name>
                 </dev:type>
             </command:parameter>
-            <command:parameter required="false" position="27">
+            <command:parameter required="false" position="28">
                 <maml:name>PerformRestoringHealthCheck</maml:name>
                 <maml:Description>
                     <maml:para>
@@ -11611,6 +11743,22 @@
             <command:parameterValue required="false">bool?</command:parameterValue>
                 <dev:type>
                     <maml:name>bool?</maml:name>
+                </dev:type>
+            </command:parameter>
+            <command:parameter required="false" position="29">
+                <maml:name>ServiceId</maml:name>
+                <maml:Description>
+                    <maml:para>
+                    The identity of the Repair Manager service. This is the full name of the service without the 'fabric:' URI scheme and with '~' in place of '/'.
+                    For example, System~RepairManagerService~public-a selects the External Repair Manager service fabric:/System/RepairManagerService/public-a.
+                    Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+                    This parameter requires api-version 12.1 or later.
+                    
+                    </maml:para>
+                </maml:Description>
+            <command:parameterValue required="false">string</command:parameterValue>
+                <dev:type>
+                    <maml:name>string</maml:name>
                 </dev:type>
             </command:parameter>
             </command:parameters>

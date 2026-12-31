@@ -19,5 +19,10 @@ namespace Microsoft.ServiceFabric.Common
         /// The repair target is a set of Service Fabric nodes.
         /// </summary>
         Node,
+
+        /// <summary>
+        /// For internal use only. The repair target is a Service Fabric external operation.
+        /// </summary>
+        External,
     }
 }

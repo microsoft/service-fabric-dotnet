@@ -37,6 +37,17 @@ namespace Microsoft.ServiceFabric.Powershell.Http
         [Parameter(Mandatory = false, Position = 2)]
         public bool? RequestAbort { get; set; }
 
+        /// <summary>
+        /// Gets or sets ServiceId. The identity of the Repair Manager service. This is the full name of the service without
+        /// the 'fabric:' URI scheme and with '~' in place of '/'.
+        /// For example, System~RepairManagerService~public-a selects the External Repair Manager service
+        /// fabric:/System/RepairManagerService/public-a.
+        /// Omit this parameter to use the default Repair Manager. Use the same value for every operation on a repair task.
+        /// This parameter requires api-version 12.1 or later.
+        /// </summary>
+        [Parameter(Mandatory = false, Position = 3)]
+        public string ServiceId { get; set; }
+
         /// <inheritdoc/>
         protected override void ProcessRecordInternal()
         {
@@ -47,6 +58,7 @@ namespace Microsoft.ServiceFabric.Powershell.Http
 
             var result = this.ServiceFabricClient.Repairs.CancelRepairTaskAsync(
                 repairTaskCancelDescription: repairTaskCancelDescription,
+                serviceId: this.ServiceId,
                 cancellationToken: this.CancellationToken).GetAwaiter().GetResult();
 
             if (result != null)

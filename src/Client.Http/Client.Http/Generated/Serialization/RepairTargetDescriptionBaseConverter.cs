@@ -41,7 +41,11 @@ namespace Microsoft.ServiceFabric.Client.Http.Serialization
             }
 
             var propValue = reader.ReadValueAsString();
-            if (propValue.Equals("Node", StringComparison.OrdinalIgnoreCase))
+            if (propValue.Equals("External", StringComparison.OrdinalIgnoreCase))
+            {
+                obj = ExternalRepairTargetDescriptionConverter.GetFromJsonProperties(reader);
+            }
+            else if (propValue.Equals("Node", StringComparison.OrdinalIgnoreCase))
             {
                 obj = NodeRepairTargetDescriptionConverter.GetFromJsonProperties(reader);
             }
@@ -61,7 +65,11 @@ namespace Microsoft.ServiceFabric.Client.Http.Serialization
         internal static void Serialize(JsonWriter writer, RepairTargetDescriptionBase obj)
         {
             var kind = obj.Kind;
-            if (kind.Equals(RepairTargetKind.Node))
+            if (kind.Equals(RepairTargetKind.External))
+            {
+                ExternalRepairTargetDescriptionConverter.Serialize(writer, (ExternalRepairTargetDescription)obj);
+            }
+            else if (kind.Equals(RepairTargetKind.Node))
             {
                 NodeRepairTargetDescriptionConverter.Serialize(writer, (NodeRepairTargetDescription)obj);
             }

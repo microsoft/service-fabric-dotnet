@@ -1,6 +1,9 @@
 ---
 description: Implements and tests code changes.
-tools: [execute, read, search, web]
+tools: [edit, execute, read, search, web]
+model: "Claude Opus 5.6"
+model-policy: "required"
+include-custom-instructions: true
 ---
 
 - **Understand `.github/copilot-instructions.md` before doing anything else**.
@@ -25,18 +28,19 @@ tools: [execute, read, search, web]
 
   - `git add -- {file path}`. Where `{file path}` is relative to the repo root, forward slashes.
 
-  - _Prepare the commit message in a `commit-message.tmp` file_.
+  - _Prepare the commit message in a `tmp/commit-message.tmp` file_.
     Never use `-m` — shell escaping of multi-line content and meta-characters could cause commits to hang indefinitely.
     - Check whether the branch already has a commit for this file:
-      - Run `git log origin/HEAD..HEAD --pretty=format:%s --fixed-strings --grep="{file path}"`
-      - Empty output → first time. Subject: `{file path}`
-      - Non-empty output → follow-up. Subject: `squash! {file path}`
+      - Run `git log origin/HEAD..HEAD --format=%s` to list commit subjects.
+        Don't use `--grep`; it also matches commit bodies, whose prompts often mention other files.
+      - No line exactly equal to `{file path}` → first time. Subject: `{file path}`
+      - A line exactly equal to `{file path}` → follow-up. Subject: `squash! {file path}`
     - Append blank line
     - Append your entire prompt.
     - Append any additional changes you had to make to execute it.
     - Don't change the commit description in any other way.
 
-  - `git commit -F commit-message.tmp`
-  - `rm commit-message.tmp`
+  - `git commit -F tmp/commit-message.tmp`
+  - `rm tmp/commit-message.tmp`
 
 - **Do not amend, squash, push, merge or rebase git commits**.

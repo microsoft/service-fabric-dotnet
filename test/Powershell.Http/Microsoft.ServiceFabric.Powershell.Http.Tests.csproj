@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net472</TargetFrameworks> <!-- The tests run the module in Windows PowerShell -->
+    <TargetFrameworks>net8.0;net472</TargetFrameworks> <!-- The tests run the module in PowerShell 7 and Windows PowerShell -->
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <Import Project="..\..\properties\service_fabric_managed_common.props" />

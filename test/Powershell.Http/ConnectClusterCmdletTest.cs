@@ -19,10 +19,19 @@ namespace Microsoft.ServiceFabric.Powershell.Http;
 
 public abstract class ConnectClusterCmdletTest
 {
-    // Each test runs Connect-SFCluster in a new Windows PowerShell process with its own copy of the module, because
-    // .NET Framework cannot unload the optional assembly that the module loads from its folder.
+    // Each test runs Connect-SFCluster in a new PowerShell process with its own copy of the module, because the process
+    // cannot unload the optional assembly that the module loads from its folder.
     public sealed class UseExtendedServerValidation : ConnectClusterCmdletTest, IDisposable
     {
+#if NETFRAMEWORK
+        const string powerShell = "powershell.exe";
+        const string certificateRejected = "InvalidCredentialsException: ";
+#else
+        // The client reports the original exception, because HttpClient in .NET wraps it differently.
+        const string powerShell = "pwsh";
+        const string certificateRejected = "AuthenticationException: Server Cert validation failed";
+#endif
+
         const string connected = "Connected Successfully!";
 
         const string acceptingHandler =
@@ -59,7 +68,7 @@ public abstract class ConnectClusterCmdletTest
         {
             string output = await ConnectToSecureCluster(acceptingHandler, string.Empty);
 
-            Assert.Contains("InvalidCredentialsException: ", output);
+            Assert.Contains(certificateRejected, output);
             Assert.DoesNotContain(connected, output);
         }
 
@@ -174,7 +183,7 @@ public abstract class ConnectClusterCmdletTest
                     [Console]::WriteLine($_.Exception.ToString())
                 }}");
 
-            using var process = Process.Start(new ProcessStartInfo("powershell.exe")
+            using var process = Process.Start(new ProcessStartInfo(powerShell)
             {
                 Arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{scriptFile}\"",
                 RedirectStandardOutput = true,

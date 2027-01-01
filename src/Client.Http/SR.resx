@@ -177,6 +177,9 @@
     <value>Expected an object of type '{0}'.</value>
     <comment>ExpectedType</comment>
   </data>
+  <data name="ErrorExtendedServerValidationRequiresCertificateSecurity" xml:space="preserve">
+    <value>Extended server validation requires X509 or claims security.</value>
+  </data>
   <data name="ErrorGenericParameterNotAnEnumFormatString" xml:space="preserve">
     <value>The generic parameter '{0}' is not an enum type.</value>
     <comment>EnumNameDescription</comment>

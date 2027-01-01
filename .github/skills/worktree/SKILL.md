@@ -12,11 +12,8 @@ Reuse the existing worktree if present, otherwise create one. Run subsequent ste
 
 ```pwsh
 $pr = <N>
-$repo = git rev-parse --show-toplevel
-# Guard against recursion if the current working tree is already a worktree under `<repo>.worktrees`
-if ((Split-Path (Split-Path $repo -Parent) -Leaf) -match '\.worktrees$') {
-  $repo = (git worktree list --porcelain | Select-String -Pattern '^worktree ' | Select-Object -First 1).Line.Substring(9)
-}
+# The first entry is always the main checkout, even when the current directory is in another worktree
+$repo = (git worktree list --porcelain)[0].Substring(9)
 $branch = gh pr view $pr --json headRefName -q .headRefName
 $folder = $branch -replace '[^A-Za-z0-9._-]', '-'
 $worktree = Join-Path "$repo.worktrees" $folder

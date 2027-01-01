@@ -8,5 +8,6 @@ winget install Microsoft.DotNet.SDK.11
 
 winget install GitHub.cli
 winget install KirillOsenkov.MSBuildStructuredLogViewer
+winget install Microsoft.PowerShell
 
 pwsh eng\SkipStrongName.ps1

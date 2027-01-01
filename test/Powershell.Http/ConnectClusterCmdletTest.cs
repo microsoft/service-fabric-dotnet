@@ -130,14 +130,14 @@ public abstract class ConnectClusterCmdletTest
 
             return await RunPowerShell(
                 (handler == null ? string.Empty : InstallExtendedValidation(handler)) + $@"
-                $certificate = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 '{certificateFile}'
+                $certificate = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 (Join-Path $PSScriptRoot certificate.pfx)
                 Connect-SFCluster `
                     -ConnectionEndpoint https://localhost:{((IPEndPoint)server.LocalEndpoint).Port} `
                     -X509Credential -ClientCertificate $certificate -ServerCommonName expected.name {validationSwitch}");
         }
 
         string InstallExtendedValidation(string handler) => $@"
-            Add-Type -OutputAssembly '{Path.Combine(moduleDirectory, "Microsoft.ServiceFabric.Client.Http.Internal.dll")}' -TypeDefinition '
+            Add-Type -OutputAssembly (Join-Path $PSScriptRoot Microsoft.ServiceFabric.Client.Http.Internal.dll) -TypeDefinition '
                 using System.Collections.Generic;
                 using System.Net.Security;
                 using System.Security.Cryptography.X509Certificates;
@@ -178,7 +178,7 @@ public abstract class ConnectClusterCmdletTest
             File.WriteAllText(scriptFile, $@"
                 $ErrorActionPreference = 'Stop'
                 try {{
-                    Import-Module '{Path.Combine(moduleDirectory, "Microsoft.ServiceFabric.Powershell.Http.dll")}'
+                    Import-Module (Join-Path $PSScriptRoot Microsoft.ServiceFabric.Powershell.Http.dll)
                     {script}
                 }}
                 catch {{

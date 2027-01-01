@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 add-apt-repository -y ppa:dotnet/backports
 apt-get update
 

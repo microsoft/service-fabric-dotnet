@@ -442,9 +442,9 @@ namespace Microsoft.ServiceFabric.Client.Http
                             throw new InvalidOperationException(SR.ErrorCannotChangeSecurityType);
 
                         // Refresh settings for HttpClientHandler.
-                        securitySettings = newSecuritySettings;
-                        await bearerTokenHandler.RefreshTokenAsync(securitySettings, cancellationToken);
+                        await bearerTokenHandler.RefreshTokenAsync(newSecuritySettings, cancellationToken);
                         httpClientHandlerWrapper.RefreshSecuritySettings(newSecuritySettings);
+                        securitySettings = newSecuritySettings;
                     }
                     
                     syncObj = new object();
@@ -501,7 +501,7 @@ namespace Microsoft.ServiceFabric.Client.Http
                 return new ServerCertificateValidatorHttpWrapper(remoteSettings)
                     .ValidateServerCertificate(request, certificate, chain, sslPolicyErrors);
 
-            // SendAsyncHandleSecurityExceptions detects this exception to refresh the security settings and try again.
+            // The standard validation rejects certificates with the same exception.
             if (accepted == false)
                 throw new AuthenticationException("Server Cert validation failed");
 

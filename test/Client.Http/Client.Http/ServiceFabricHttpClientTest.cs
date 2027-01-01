@@ -93,6 +93,7 @@ public abstract class ServiceFabricHttpClientTest
             using IServiceFabricClient client = await CreateClientWithCallback();
 
             Assert.True(ValidateCertificate(acceptedByStandardValidation));
+            VerifyCallback(acceptedByStandardValidation);
         }
 
         [Theory, InlineData(SecurityType.Claims), InlineData(SecurityType.X509)]
@@ -103,6 +104,7 @@ public abstract class ServiceFabricHttpClientTest
             using IServiceFabricClient client = await CreateClientWithCallback();
 
             _ = Assert.Throws<AuthenticationException>(() => ValidateCertificate(rejectedByStandardValidation));
+            VerifyCallback(rejectedByStandardValidation);
         }
 
         [Fact]
@@ -160,6 +162,31 @@ public abstract class ServiceFabricHttpClientTest
         }
 
         [Fact]
+        public async Task KeepsSecuritySettingsWhenTokenRefreshFails()
+        {
+            // The standard validation accepts a certificate with this error only if its thumbprint is in the settings.
+            const SslPolicyErrors sslPolicyErrors = SslPolicyErrors.RemoteCertificateNameMismatch;
+            var expected = new Exception(fuzzy.String());
+            var settings = new Queue<SecuritySettings>(
+            [
+                new AzureActiveDirectorySecuritySettings(
+                    (_, _) => Task.FromResult($"{fuzzy.Int32():x}"), WithThumbprint(certificate.Thumbprint)),
+                new AzureActiveDirectorySecuritySettings(
+                    (_, _) => Task.FromException<string>(expected), WithThumbprint(fuzzy.String())),
+            ]);
+            _ = builder
+                .UseEndpoints(new Uri("https://localhost:19080"))
+                .UseAzureActiveDirectorySecurity(_ => Task.FromResult(settings.Dequeue()))
+                .ConfigureHttpClientSettings(httpClientHandler, new AzureActiveDirectoryClusterHandler());
+            using IServiceFabricClient client = await CreateClientWithCallback();
+
+            Exception actual = await Assert.ThrowsAsync<Exception>(() => RefreshSecuritySettings(client));
+
+            Assert.Same(expected, actual);
+            Assert.True(ValidateCertificate(sslPolicyErrors));
+        }
+
+        [Fact]
         public async Task ThrowsInvalidOperationExceptionWhenCallbackIsConfiguredWithoutSecurity() =>
             await VerifyCallbackIsNotSupported();
 
@@ -202,6 +229,19 @@ public abstract class ServiceFabricHttpClientTest
             SslPolicyErrors sslPolicyErrors, List<string> names) =>
             callback.Setup(_ => _(certificate, chain, sslPolicyErrors, names));
 
+        // The callback returns null by default. Only this verifies that the client has called it, once, with these arguments.
+        void VerifyCallback(SslPolicyErrors sslPolicyErrors)
+        {
+            callback.Verify(_ => _(certificate, chain, sslPolicyErrors, serverCommonNames), Times.Once);
+            callback.Verify(
+                _ => _(
+                    It.IsAny<X509Certificate2>(),
+                    It.IsAny<X509Chain>(),
+                    It.IsAny<SslPolicyErrors>(),
+                    It.IsAny<IReadOnlyCollection<string>>()),
+                Times.Once);
+        }
+
         async Task<IServiceFabricClient> CreateClientWithCallback() =>
             await ServiceFabricHttpClient.CreateAsync(builder.UseExtendedServerValidation(callback.Object), cancellation);
 
@@ -233,6 +273,18 @@ public abstract class ServiceFabricHttpClientTest
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation) =>
                 Task.FromResult(new HttpResponseMessage(
                     Interlocked.Increment(ref requests) == 1 ? HttpStatusCode.Forbidden : HttpStatusCode.OK));
+        }
+
+        // Returns the metadata that the client needs to get a token and forbids all other requests.
+        sealed class AzureActiveDirectoryClusterHandler : DelegatingHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation) =>
+                Task.FromResult(request.RequestUri.AbsolutePath.EndsWith("GetAadMetadata", StringComparison.Ordinal)
+                    ? new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new StringContent("{\"type\":\"aad\",\"metadata\":{\"cluster\":\"test\"}}"),
+                    }
+                    : new HttpResponseMessage(HttpStatusCode.Forbidden));
         }
     }
 }

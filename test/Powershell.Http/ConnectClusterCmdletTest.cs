@@ -79,6 +79,17 @@ public abstract class ConnectClusterCmdletTest
             Assert.Contains("PSInvalidOperationException: UseExtendedServerValidation is not supported", output);
         }
 
+        // The cmdlet looks for the extended validation only after it accepts the type of security.
+        [Theory, InlineData("-AzureActiveDirectory"), InlineData("-DSTS")]
+        public async Task SupportsClaimsSecurity(string security)
+        {
+            string output = await RunPowerShell(
+                "Connect-SFCluster -ConnectionEndpoint https://localhost:19080 -ServerCommonName expected.name " +
+                "-ClientTimeout 1 -UseExtendedServerValidation " + security);
+
+            Assert.Contains("PSInvalidOperationException: UseExtendedServerValidation is not supported", output);
+        }
+
         [Fact]
         public async Task FailsWhenExtendedValidationIsIncompatible()
         {

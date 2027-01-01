@@ -25,12 +25,14 @@ public abstract class ConnectClusterCmdletTest
     {
 #if NETFRAMEWORK
         const string powerShell = "powershell.exe";
-        const string certificateRejected = "InvalidCredentialsException: ";
 #else
-        // The client reports the original exception, because HttpClient in .NET wraps it differently.
         const string powerShell = "pwsh";
-        const string certificateRejected = "AuthenticationException: Server Cert validation failed";
 #endif
+
+        // The client reports the original exception when it does not recognize how HttpClient wraps it, which depends on
+        // the version of .NET and the operating system.
+        const string certificateRejected =
+            "InvalidCredentialsException: |AuthenticationException: Server Cert validation failed";
 
         const string connected = "Connected Successfully!";
 
@@ -68,7 +70,7 @@ public abstract class ConnectClusterCmdletTest
         {
             string output = await ConnectToSecureCluster(acceptingHandler, string.Empty);
 
-            Assert.Contains(certificateRejected, output);
+            Assert.Matches(certificateRejected, output);
             Assert.DoesNotContain(connected, output);
         }
 

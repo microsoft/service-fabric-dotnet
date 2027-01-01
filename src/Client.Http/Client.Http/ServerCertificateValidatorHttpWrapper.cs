@@ -12,19 +12,14 @@ namespace Microsoft.ServiceFabric.Client.Http
 {
     sealed class ServerCertificateValidatorHttpWrapper : ServerCertificateValidator
     {
-        readonly ServerCertificateCustomValidationCallback extendedServerValidation;
-
-        internal ServerCertificateValidatorHttpWrapper(RemoteX509SecuritySettings remoteX509SecuritySettings,
-            ServerCertificateCustomValidationCallback extendedServerValidation = null)
+        internal ServerCertificateValidatorHttpWrapper(RemoteX509SecuritySettings remoteX509SecuritySettings)
             : base(remoteX509SecuritySettings)
         {
-            this.extendedServerValidation = extendedServerValidation;
         }
 
         internal bool ValidateServerCertificate(object sender, X509Certificate2 cert, X509Chain chain, SslPolicyErrors sslPolicyErrors)
         {
-            bool result = extendedServerValidation?.Invoke(cert, chain, sslPolicyErrors, GetServerCommonNames())
-                ?? ValidateCertificate(sender, cert, chain, sslPolicyErrors);
+            bool result = ValidateCertificate(sender, cert, chain, sslPolicyErrors);
 
             // If remote server cert validation fails, HttpClient throws HttpRequestException which has different exception information on full dotnet framework
             // and dotnet core, so throw AuthenticationException which allows ServiceFabricHttpClient to detect it and make decisions.

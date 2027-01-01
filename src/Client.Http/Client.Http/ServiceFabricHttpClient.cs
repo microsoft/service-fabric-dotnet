@@ -9,8 +9,10 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Security;
 using System.Runtime.InteropServices;
 using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.ServiceFabric.Client.Exceptions;
@@ -38,7 +40,7 @@ namespace Microsoft.ServiceFabric.Client.Http
         HttpClientHandler innerHandler;
         HttpClientHandlerWrapper httpClientHandlerWrapper;
         bool disposed = false;
-        SecuritySettings securitySettings = null;
+        volatile SecuritySettings securitySettings = null;
         IBearerTokenHandler bearerTokenHandler;
         IReadOnlyList<DelegatingHandler> delegateHandlers;
         Func<CancellationToken, Task<SecuritySettings>> refreshSecuritySettingsFunc;
@@ -76,7 +78,7 @@ namespace Microsoft.ServiceFabric.Client.Http
             refreshSecuritySettingsFunc = SecuritySettingsFunc;
             builder.Container.TryGetValue(typeof(ServerCertificateCustomValidationCallback), out object callback);
             extendedServerValidation = (ServerCertificateCustomValidationCallback)callback;
-            httpClientHandlerWrapper = new HttpClientHandlerWrapper(innerHandler, extendedServerValidation);
+            httpClientHandlerWrapper = new HttpClientHandlerWrapper(innerHandler);
             ClientTypeHeaderValue = Constants.ClientlibClientTypeHeaderValue;
     }
 
@@ -476,8 +478,34 @@ namespace Microsoft.ServiceFabric.Client.Http
             if (securitySettings != null)
                 httpClientHandlerWrapper.ConfigureSecuritySettings(securitySettings);
 
+            // Replaces the standard validation that ConfigureSecuritySettings has set.
+            if (extendedServerValidation != null)
+                innerHandler.ServerCertificateCustomValidationCallback = ValidateServerCertificateWithCallback;
+
             httpClient = CreateHttpClient(cancellationToken);
             await InitializeBearerTokenHandlerAsync(cancellationToken);
+        }
+
+        bool ValidateServerCertificateWithCallback(HttpRequestMessage request, X509Certificate2 certificate, X509Chain chain, SslPolicyErrors sslPolicyErrors)
+        {
+            // Security settings can be refreshed during the callback. Read them once, so that both validations use the same ones.
+            SecuritySettings settings = securitySettings;
+            RemoteX509SecuritySettings remoteSettings = settings is X509SecuritySettings x509Settings
+                ? x509Settings.RemoteX509SecuritySettings
+                : ((ClaimsSecuritySettings)settings).RemoteX509SecuritySettings;
+            string[] serverCommonNames = remoteSettings.RemoteX509Names?.Select(name => name.Name).ToArray() ?? Array.Empty<string>();
+
+            bool? accepted = extendedServerValidation(certificate, chain, sslPolicyErrors, serverCommonNames);
+
+            if (accepted == null)
+                return new ServerCertificateValidatorHttpWrapper(remoteSettings)
+                    .ValidateServerCertificate(request, certificate, chain, sslPolicyErrors);
+
+            // SendAsyncHandleSecurityExceptions detects this exception to refresh the security settings and try again.
+            if (accepted == false)
+                throw new AuthenticationException("Server Cert validation failed");
+
+            return true;
         }
 
         HttpClient CreateHttpClient(CancellationToken cancellationToken)

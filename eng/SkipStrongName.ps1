@@ -26,6 +26,8 @@ $assemblies = # Keep the list sorted with VSCode / Sort Lines Ascending
     "Microsoft.ServiceFabric.Diagnostics",
     "Microsoft.ServiceFabric.FabricTransport.Tests",
     "Microsoft.ServiceFabric.FabricTransport",
+    "Microsoft.ServiceFabric.Powershell.Http.Tests",
+    "Microsoft.ServiceFabric.Powershell.Http",
     "Microsoft.ServiceFabric.Services.Remoting.Tests",
     "Microsoft.ServiceFabric.Services.Remoting",
     "Microsoft.ServiceFabric.Services.Tests",
